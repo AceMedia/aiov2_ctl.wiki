@@ -159,6 +159,35 @@ The guiding principle is that **users should not bear any additional cost**.
 
 ---
 
+## RTC & Backup Battery (SR69 / Button Cell)
+
+The AIO v2 board includes a **hardware real-time clock (RTC)**.  
+To retain correct time across power loss, the RTC requires a **small backup battery** — typically a **watch/button cell** such as **SR69 / LR1130 / AG10** (check the board’s marking and holder type).
+
+Without this battery:
+
+- The RTC will reset when the system loses all power
+- Logged times, RTC sync operations, and time-based functions may behave unpredictably
+- You may see the date/time revert to the epoch on reboot
+
+### Installing the Battery
+
+1. Locate the **RTC battery holder** on the AIO v2 board (small metal clip)
+2. Insert the button cell with the correct polarity (flat side “+” up)
+3. Power the system off and on to confirm the RTC keeps time
+
+### Why it Matters
+
+The RTC is used by:
+
+- `aiov2_ctl --sync-rtc` (writes system time into hardware)
+- Some GNSS or time-dependent applications that read the RTC
+- Keeping correct time across power cycles without network time
+
+If you do not install a backup battery, the RTC will not retain time when the unit is powered down.
+
+---
+
 ## Practical Advice
 
 - Do not assume Bluetooth will be stable without modification
