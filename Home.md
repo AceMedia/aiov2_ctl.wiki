@@ -94,7 +94,6 @@ These are documented plainly so users can make informed decisions.
 - A control plane for the AIO v2 board
 - A visibility layer for real power usage
 - A practical workaround for hardware constraints
-- Opinionated, but honest
 
 **It is not:**
 - A driver replacement
