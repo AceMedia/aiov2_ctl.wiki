@@ -54,7 +54,7 @@ Key characteristics:
 - CM4 / CM5 compatible
 - Designed for off-grid, radio-heavy use
 
-Product page:  
+**Product page:**
 https://hackergadgets.com/products/uconsole-upgrade-kit
 
 ---
