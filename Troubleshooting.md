@@ -133,25 +133,25 @@ If Bluetooth stability is required, this limitation must be addressed.
 
 ---
 
-## Official Resolution Options
+### Official Resolution Options
 
 HackerGadgets have acknowledged the issue and outlined the following options.
 
 The guiding principle is that **users should not bear any additional cost**.
 
-### Option 1 — Self-Repair
+#### Option 1 — Self-Repair
 
 - User performs the resistor modification themselves (0402 SMD)
 - **Partial refund provided**
 - No shipping required
 
-### Option 2 — Return for Repair
+#### Option 2 — Return for Repair
 
 - Product is mailed back for repair
 - **Shipping costs covered**
 - Partial refund provided (slightly less than Option 1)
 
-### Option 3 — Full Refund
+#### Option 3 — Full Refund
 
 - Return the product as defective
 - **Full refund**
