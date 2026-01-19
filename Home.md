@@ -16,6 +16,14 @@ This tool is designed to feel like a **first-class system utility**, not a scrip
 
 ## Quick Start
 
+Install required system packages:
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-pip python3-pyqt6 git
+```
+Then get and install:
+
 ```bash
 git clone https://github.com/AceMedia/aiov2_ctl.git
 cd aiov2_ctl
