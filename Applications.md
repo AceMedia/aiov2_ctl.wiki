@@ -1,5 +1,3 @@
-# Applications
-
 ## Meshtastic
 
 ```bash
