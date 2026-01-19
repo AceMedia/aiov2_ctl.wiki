@@ -14,12 +14,12 @@ This is expected behaviour and **not a fault in SDR++**.
 
 **Fix:**
 
-> 1. Open **SDR++**
-> 2. Open the **left sidebar**
-> 3. Go to **Module Manager**
-> 4. Search for `audio`
-> 5. Add **linux_pulseaudio_sink**
-> 6. Open **Sinks** and select your audio output device
+1. Open **SDR++**
+2. Open the **left sidebar**
+3. Go to **Module Manager**
+4. Search for `audio`
+5. Add **linux_pulseaudio_sink**
+6. Open **Sinks** and select your audio output device
 
 Once added, audio output will persist across restarts.
 
