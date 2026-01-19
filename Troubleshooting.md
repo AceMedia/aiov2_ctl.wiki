@@ -12,7 +12,7 @@ On Debian Trixie, SDR++ does **not** automatically create an audio output sink.
 
 This is expected behaviour and **not a fault in SDR++**.
 
-#### Fix
+**Fix:**
 
 1. Open **SDR++**
 2. Open the **left sidebar**
