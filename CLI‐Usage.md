@@ -1,7 +1,8 @@
-# CLI Usage
+**aiov2_ctl** is designed to be used from the command line first.
 
-This page documents the core command-line interface for **aiov2_ctl**.  
-All readings are battery‑truth‑sourced unless stated otherwise.
+The CLI gives you direct, low-level visibility into what the AIO v2 board is actually doing - power draw, GPIO state, and how individual peripherals affect the system in real time.
+
+All power readings come from the battery rail, which means you’re seeing what the hardware is genuinely consuming, not what the OS thinks is happening.
 
 ---
 
