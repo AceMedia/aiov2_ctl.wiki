@@ -11,4 +11,3 @@ aiov2_ctl — HackerGadgets uConsole AIOv2 control + telemetry tool
 
 https://hackergadgets.com/products/uconsole-upgrade-kit
 ```
-https://hackergadgets.com/products/uconsole-upgrade-kit
