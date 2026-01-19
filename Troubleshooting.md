@@ -162,7 +162,7 @@ The guiding principle is that **users should not bear any additional cost**.
 ## RTC & Backup Battery (SR69 / Button Cell)
 
 The AIO v2 board includes a **hardware real-time clock (RTC)**.  
-To retain correct time across power loss, the RTC requires a **small backup battery** — typically a **watch/button cell** such as **SR69 / LR1130 / AG10** (check the board’s marking and holder type).
+To retain correct time across power loss, the RTC requires a _**SR69 watch battery**_ fitted to the AIO v2 board.
 
 Without this battery:
 
