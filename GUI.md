@@ -1,5 +1,3 @@
-# GUI
-
 Launch:
 
 ```bash
