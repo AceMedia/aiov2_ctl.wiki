@@ -1,7 +1,6 @@
 # aiov2_ctl
 
-**aiov2_ctl** is a system-level control and telemetry tool for the  
-**HackerGadgets uConsole AIO v2 Upgrade Kit**.
+**aiov2_ctl** is a system-level control and telemetry tool for the  **HackerGadgets uConsole AIO v2 Upgrade Kit**.
 
 It provides:
 - GPIO power control (GPS, LoRa, SDR, USB)
