@@ -5,7 +5,8 @@ The Ops console is the terminal version of the Ops app: GPS, SDR and LoRa panels
 ## Starting it
 
 - From the Ops app: press `X` to open the drawer, then **CONSOLE**. The app closes, the console opens in a terminal a moment later, and the rails are left exactly as they are.
-- From a terminal, in the app's folder (`~/ops-agentic` by default):
+- From the start menu: "uConsole Ops Console".
+- From a terminal, in this tool's checkout (`~/aiov2_ctl-ace` by default):
 
 ```bash
 python3 ops.py

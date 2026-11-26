@@ -20,6 +20,8 @@ sh install.sh
 
 `install.sh` keeps a checkout of this repository in `~/aiov2_ctl-ace`, checks the program is a whole Python file, says what it is about to run as root, and then runs the installer. If `git` is missing it offers to install it first.
 
+Everything is in that one checkout: the controller, the tray, the ops app and the ops console. The app and the console run from it, as you, so there is nothing else to fetch.
+
 To see the plan without changing anything (no root needed):
 
 ```bash
@@ -106,6 +108,8 @@ The installer window has the same thing as "Repair what is installed".
 
 - **Packages that are not in your package sources.** `meshtasticd` and `readsb` do not come from Debian. The installer says so and installs everything else. `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source.
 - **A fresh system image.** Before the system has fetched its package lists, the plan cannot know which packages exist. It says so, and the install fetches the lists first.
+- **The ops app and console need the checkout.** If `install.sh` ran without `git`, it downloaded only the one program file. The plan then says the app and console cannot go in. Install `git` and run `install.sh` again.
+- **An older install.** Earlier versions kept the ops app in a folder of its own, `~/ops-agentic`. An install or update removes that folder when it holds nothing of yours (no changed files, nothing unpushed, nothing stashed), and otherwise leaves it and says why.
 - **The tray at login** is not in the usual set. Add it with `aiov2_ctl --autostart`.
 
 See also: [Uninstall](Uninstall), [Updates and Channels](Updates-and-Channels), [OS Compatibility & Requirements](OS-Compatibility-&-Requirements).

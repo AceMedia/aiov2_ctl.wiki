@@ -8,7 +8,9 @@ It never:
 - switches a rail or stops or starts a radio service;
 - deletes your saved rail settings, or the ops app's logs and settings.
 
-The ops app's folder is removed only if it holds nothing of yours: no changed files, nothing unpushed, nothing stashed.
+Removing the ops app or the ops console closes it if it is running and removes its start-menu shortcut. Their files are part of this tool's checkout and stay there.
+
+If an older install left the app in a folder of its own, `~/ops-agentic`, that folder is removed only if it holds nothing of yours: no changed files, nothing unpushed, nothing stashed.
 
 ## See what it would do
 
@@ -56,5 +58,5 @@ Run the installer again: see [Installation](Installation). The tray's login entr
 
 - `/usr/local/share/aiov2_ctl/config.json`: your saved rail settings.
 - `~/.config/aiov2_ctl`, `~/.config/ops_gui`, `~/.local/state/ops_gui`: your settings and logs.
-- The checkout in `~/aiov2_ctl-ace`.
+- The checkout in `~/aiov2_ctl-ace`, which holds the program and the ops app's files. Delete it yourself if you want it gone.
 - Every package.

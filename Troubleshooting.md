@@ -268,9 +268,13 @@ This page will be updated if hardware revisions or official fixes change the sit
 - `meshtasticd` and `readsb` do not come from Debian. `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source. Everything else still installs.
 - On a system that has never fetched its package lists the plan says so instead, and the install fetches them first.
 
-### The ops app could not be fetched
+### The plan says the ops app and console cannot go in
 
-The installer says GitHub would not let this account read the app's repository. Sign in with `gh auth login` (then `gh auth setup-git`), or clone it by hand to `~/ops-agentic`, and run the install again. Everything else is installed either way.
+They come with this tool's git checkout, and this install has none: `install.sh` had no `git` and downloaded only the one program file. Install `git` and run `install.sh` again. Everything else is installed either way.
+
+### `~/ops-agentic` was left behind
+
+Earlier versions kept the ops app in that folder. An install or update removes it only when it holds nothing of yours, and says why when it leaves it: changed files, stashed work, or commits that were never pushed. It is also left for one update if the app that asked for the update was running from it; start the app again and it goes at the next one. Nothing uses the folder any more, so you can delete it yourself.
 
 ### "Finish the update" in the tray or on `--status`
 

@@ -1,6 +1,6 @@
 # Updates and Channels
 
-The controller, the tray and the ops app update together, with one request for root.
+The controller, the tray, the ops app and the ops console are one repository, so they update together, with one request for root.
 
 ## Updating
 
@@ -8,7 +8,7 @@ The controller, the tray and the ops app update together, with one request for r
 aiov2_ctl --update
 ```
 
-Run it as yourself, not with `sudo`. It lists what is waiting, in this tool and in the ops app, installs it, and keeps the features you have.
+Run it as yourself, not with `sudo`. It lists what is waiting, installs it, and keeps the features you have. A tray or ops app that is already open keeps running the old version until you restart it.
 
 In the ops app, Settings, Features has an Update button, and the app shows a notice with "Update now" and "Dismiss" when an update is waiting.
 
@@ -38,7 +38,7 @@ In the ops app: Settings, Features, "Switch to beta".
 
 [![Settings, Features in the ops app](img/app/settings-08-features.png)](img/app/settings-08-features.png)
 
-Going back to stable returns to the tested version, which is older. What beta set up is not removed.
+Going back to stable returns to the tested version, which is older. What beta set up is not removed. The ops app and console change channel with the rest, since they are in the same checkout.
 
 ## Beta and crash reports
 

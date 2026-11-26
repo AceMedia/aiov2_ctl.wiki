@@ -1,6 +1,6 @@
 # Ops App
 
-The ops app is the full-screen window for the uConsole: the rails, vitals, radios and settings in one place. It is the `app` feature of the installer and opens from the start menu as "uConsole Ops".
+The ops app is the full-screen window for the uConsole: the rails, vitals, radios and settings in one place. It is the `app` feature of the installer and opens from the start menu as "uConsole Ops", or from the tray's menu. Its code is `ops_gui/` in this repository.
 
 The app sends nothing anywhere by itself. Logs and crash reports are off until you turn them on, stay on the uConsole, and are only ever shared by you.
 
