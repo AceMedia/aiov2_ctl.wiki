@@ -265,7 +265,8 @@ This page will be updated if hardware revisions or official fixes change the sit
 
 ### The plan says a package is not in this system's package sources
 
-- `meshtasticd` does not come from Debian, and `readsb` is in Debian 13 but not Debian 12. Everything else still installs, and the install ends with "not everything went in" naming the feature. `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source; run the install again afterwards.
+- `meshtasticd` does not come from Debian, and `readsb` is in Debian 13 but not Debian 12. Everything else still installs. The feature is listed as "not installed", with where to get the package, and the install still ends "Install complete." `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source; run the install again afterwards.
+- A feature listed as "failed" is different: `apt` could not install a package it should have been able to. The line says which, and the install ends "not everything went in".
 - On a system that has never fetched its package lists the plan says so instead, and the install fetches them first.
 
 ### The plan says the ops app and console cannot go in
