@@ -288,9 +288,11 @@ aiov2_ctl --gui
 
 Launches the system tray interface.
 
-- Right‑click: toggle peripherals, view power
+- Right‑click: toggle peripherals, rails on boot, boot device, services, power, updates
 - Left‑click: compact status window
 - Updates once per second
+
+See [GUI](GUI).
 
 ---
 
@@ -377,6 +379,10 @@ sudo aiov2_ctl --wifi-listen --iface wlan1 --channel 6 --seconds 60 --json
 sudo aiov2_ctl --wifi-listen --restore
 sudo aiov2_ctl --wifi-monitor on|off
 aiov2_ctl --wifi-monitor status
+sudo aiov2_ctl --wifi-survey [--band 2g|5g|all] [--seconds N] [--pcap] [--json]
+sudo aiov2_ctl --bt-scan [--seconds 30] [--json]
+aiov2_ctl --net status | neighbors [--json]
+sudo aiov2_ctl --net listen [--seconds 30] [--json]
 aiov2_ctl --companions [--json]
 aiov2_ctl --flipper info | ls [/ext] | apps | open <APP>
 aiov2_ctl --flipper put LOCAL REMOTE [--force] | get REMOTE [LOCAL] | mkdir REMOTE
@@ -393,6 +399,26 @@ aiov2_ctl --sdr-biastee status
 ```
 
 Powers the SDR antenna input (bias tee) each time `readsb` starts, for an active antenna or inline LNA. Only switch it on with an antenna or LNA that expects DC power; it stays on until the SDR loses power.
+
+```bash
+sudo aiov2_ctl --fix-sdr
+```
+
+Frees the RTL-SDR from the kernel's DVB television driver when radio programs cannot open it. See [SDR](SDR).
+
+## Apps, services and the clock
+
+```bash
+sudo aiov2_ctl --add-apps          # Meshtastic, SDR++, PyGPSClient, tar1090
+sudo aiov2_ctl --remove-apps
+aiov2_ctl --mesh-on-boot status    # is meshtasticd started at boot?
+aiov2_ctl --mesh-on-boot           # start it at boot
+aiov2_ctl --mesh-off-boot          # the default: it starts with the LoRa rail
+sudo aiov2_ctl --sync-rtc          # write the system time to the hardware clock
+aiov2_ctl --check-update           # look for an update and offer to install it
+```
+
+Only run `--sync-rtc` once the system time is right, for example after it has been set from the network. See [Applications](Applications), [LoRa Mesh](LoRa-Mesh) and [GPS](GPS).
 
 ## Privileges
 

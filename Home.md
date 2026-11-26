@@ -73,16 +73,16 @@ Some behaviour users encounter is **hardware-related, not software bugs**.
 If you experience instability with Wi-Fi + Bluetooth, SDR audio issues, or USB device resets, see:
 
 - **Wi-Fi & Bluetooth power limitations**  
-  → [Troubleshooting: Wi-Fi / Bluetooth power issue](Troubleshooting#wi-fi--bluetooth-power-issue)
+  → [Troubleshooting: Wi-Fi / Bluetooth power issue](Troubleshooting#wi-fi--bluetooth-stability-issues)
 
 - **SDR++ audio missing on Debian Trixie**  
-  → [Troubleshooting: No audio in SDR++](Troubleshooting#no-audio-in-sdr)
+  → [Troubleshooting: No audio in SDR++](Troubleshooting#no-audio-in-sdr-debian-trixie--pipewire)
 
 - **Only one SDR app can run at a time**  
-  → [Troubleshooting: SDR conflicts](Troubleshooting#sdr-conflicts)
+  → [Troubleshooting: SDR conflicts](Troubleshooting#sdr-conflicts-one-app-at-a-time)
 
 - **Compensation / repair options from HackerGadgets**  
-  → [Troubleshooting: Compensation & replacement options](Troubleshooting#compensation--replacement-options)
+  → [Troubleshooting: Compensation & replacement options](Troubleshooting#official-resolution-options)
 
 These are documented plainly so users can make informed decisions.
 
@@ -116,12 +116,16 @@ These are documented plainly so users can make informed decisions.
 - **[CLI Usage](CLI-Usage)**: commands, measurement mode, examples
 - **[GUI](GUI)**: the tray, the status window, the installer window
 - **[Ops App](Ops-App)**: the full-screen app, its tabs and keys
+- **[Ops Console](Ops-Console)**: the same tools in a terminal
 - **[Power & Telemetry](Power-&-Telemetry)**: how power is measured, noise floor, why battery current matters
 - **[Applications](Applications)**: Meshtastic, SDR++, tar1090, PyGPSClient
 
 **Radios and companions**
 
-- **[Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth)**: the radios, passive scanning and listening
+- **[GPS](GPS)**: the receiver, the GPS tab, tracks and waypoints
+- **[LoRa Mesh](LoRa-Mesh)**: Meshtastic, the LoRa tab, messages and the radar
+- **[SDR](SDR)**: the receiver, the SDR tab, Bias-T and aircraft
+- **[Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth)**: the radios, passive scanning and listening, the wired network
 - **[Companion Devices](Companion-Devices)**: Flipper Zero and ESP32 Marauder boards
 
 **When something is wrong**

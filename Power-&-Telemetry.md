@@ -1,5 +1,5 @@
 aiov2_ctl relies on **actual hardware measurements** from your uConsole with the HackerGadgets AIO v2 (All-In-One) expansion board.  
-This expansion board integrates radio peripherals, GPS, a real-time clock, USB hub, and more, all of which can be individually powered on or off using GPIOs controlled by aiov2_ctl — making accurate power measurement useful and necessary. :contentReference[oaicite:1]{index=1}
+This expansion board integrates radio peripherals, GPS, a real-time clock, USB hub, and more, all of which can be individually powered on or off using GPIOs controlled by aiov2_ctl — making accurate power measurement useful and necessary.
 
 ---
 
@@ -9,7 +9,7 @@ The AIO board and uConsole platform operate from the system battery when not con
 
 ### Why the Battery Rail Matters
 
-- The AIO v2 board isn’t just a breakout — it uses the same battery rail that powers the uConsole and peripherals like SDR and LoRa. :contentReference[oaicite:2]{index=2}
+- The AIO v2 board isn’t just a breakout — it uses the same battery rail that powers the uConsole and peripherals like SDR and LoRa.
 - USB or DC input may be connected or disconnected at runtime; relying on them for net power can be misleading.
 - The battery’s current measurement reflects *actual system load*, including all enabled features.
 
@@ -45,10 +45,12 @@ This is due to small fluctuations in current measurements that may be caused by 
 
 The AIO v2 board adds fine-grained control over multiple devices:
 
-- **GPS** – controlled via a GPIO  
-- **LoRa** – controlled via a GPIO  
-- **SDR (RTL-SDR)** – controlled via a GPIO  
-- **USB Hub / internal USB power** – controlled via a GPIO :contentReference[oaicite:3]{index=3}
+- **GPS** – GPIO 27
+- **LoRa** – GPIO 16
+- **SDR (RTL-SDR)** – GPIO 7
+- **USB Hub / internal USB power** – GPIO 23. The internal Wi-Fi and Bluetooth card is on this rail.
+
+Every rail is off at boot unless you choose otherwise with `sudo aiov2_ctl --boot-rail <FEATURE> on`.
 
 These controls allow aiov2_ctl to:
 - toggle individual devices
@@ -87,6 +89,16 @@ Measuring feature power is helpful to:
 - determine idle vs active power draw for SDR, LoRa, GPS, USB peripherals
 - optimize battery life for field deployments
 - verify that hardware power gating actually cuts load
+
+---
+
+## Measuring a rail
+
+```bash
+aiov2_ctl --measure SDR
+```
+
+Compares the battery's draw with the rail off and on. Run it on battery. In the Ops app the same measurement is the **Measure** button on the Overview, or `Shift` with the rail's key, and the results are kept on Settings > Power. See [CLI Usage](CLI-Usage) for the options and how to read the result.
 
 ---
 

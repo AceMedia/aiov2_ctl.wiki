@@ -1,14 +1,18 @@
 # Applications
 
-This page covers the primary applications installed via `aiov2_ctl --add-apps`, with practical tips and regional notes.
+This page covers the primary applications installed via `sudo aiov2_ctl --add-apps`, with practical tips and regional notes. `sudo aiov2_ctl --remove-apps` removes them again.
+
+These are separate programs from the Ops app, which has its own pages for the same radios: [GPS](GPS), [LoRa Mesh](LoRa-Mesh) and [SDR](SDR).
 
 ---
 
 ## Meshtastic
 
 ```bash
-meshtastic-mui
+meshtastic-ui
 ```
+
+The package is called `meshtastic-mui`; the command and the start-menu entry open the same program.
 
 Meshtastic provides an off-grid, low-power LoRa mesh network for messaging and telemetry.
 
@@ -49,7 +53,7 @@ Meshtastic **must** be configured for your regulatory region.
   - Set Region: **US**
   - Set **Frequency Slot = 20**
 - **Australia / NZ**
-  - Set Region: **AU_915**
+  - Set Region: **ANZ**
 - **Other regions**
   - Always select the closest regulatory domain
   - Do not transmit outside your local band plan
@@ -129,8 +133,9 @@ aiov2_ctl GPS on
 ### Tips
 - Initial GPS lock may take several minutes depending on antenna quality
 - Indoor use may significantly delay or prevent a fix
-- On **CM5**, select the **second serial device**
+- It is set up to open `/dev/serial0` (the GPS UART) at 9600 baud
 - Click the **USB/UART** icon to connect
+- To keep the GPS powered at boot: `sudo aiov2_ctl --boot-rail GPS on`
 
 ---
 

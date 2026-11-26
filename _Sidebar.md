@@ -11,11 +11,15 @@
 - [CLI Usage](CLI-Usage)
 - [GUI](GUI)
 - [Ops App](Ops-App)
+- [Ops Console](Ops-Console)
 - [Power & Telemetry](Power-&-Telemetry)
 - [Applications](Applications)
 
 **Radios and companions**
 
+- [GPS](GPS)
+- [LoRa Mesh](LoRa-Mesh)
+- [SDR](SDR)
 - [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth)
 - [Companion Devices](Companion-Devices)
 

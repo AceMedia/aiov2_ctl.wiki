@@ -160,7 +160,18 @@ On uConsole-class hardware, forcing Gen2 dramatically reduces:
 
 Latency and random I/O performance remain vastly better than SD or USB storage, even with bandwidth capped.
 
-...
+---
+
+## What the installer needs
+
+- **Debian 12 (bookworm) or Debian 13 (trixie)**, or a system built on one of them, such as Raspberry Pi OS or Kali. The installer has been run from nothing on a clean Debian 13 system.
+- `python3`, `sudo` and `curl`. The installer offers to install `git` if it is missing, and installs everything else it needs with `apt`.
+- A desktop, for the tray, the installer window and the Ops app. The command line and the Ops console work without one.
+- `meshtasticd` and `readsb` do not come from plain Debian. `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source for Debian 12 or 13, whichever you run.
+
+`aiov2_ctl --doctor` checks the kernel, the EEPROM date and the rest: see [Health Check](Health-Check).
+
+---
 
 ## Example `/boot/firmware/config.txt` (Known-Good Baseline)
 

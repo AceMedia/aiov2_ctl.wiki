@@ -42,6 +42,52 @@ Puts a radio into monitor mode, listens on one channel and prints, once a second
 
 Signal strength says how strongly a sender was heard. It does not give a direction or a position.
 
+## Surveying every channel
+
+```bash
+sudo aiov2_ctl --wifi-survey [--iface wlan1] [--band 2g|5g|all] [--seconds 3600] [--pcap] [--json]
+```
+
+Puts the internal radio into monitor mode, hops between channels and lists what it hears:
+
+- access points
+- stations (devices using a network)
+- probe requests (devices looking for a network)
+- deauthentication floods. These are detected and reported, never sent.
+- how busy each channel is
+
+It never transmits, and the radio is returned to normal when it stops. `--pcap` also saves a capture under `~/aiov2-captures`, with data frames cut after their header so no payload is kept.
+
+In the Ops app this is the Survey page of the Wi-Fi tab, which can also keep a wardriving log (each network with the position the uConsole heard it best from) and export it as a WiGLE CSV. That position is the uConsole's, not the network's.
+
+## Bluetooth
+
+```bash
+sudo aiov2_ctl --bt-scan [--adapter hci1] [--seconds 30] [--json]
+```
+
+Lists the Bluetooth Low Energy devices advertising nearby: name, address, maker and signal strength.
+
+- Passive scanning only. It listens to what devices broadcast and never sends a scan request, connects, pairs or advertises.
+- Scanning is switched off again when it stops.
+- It uses the internal card's Bluetooth radio, so it needs the USB rail on.
+- It cannot tell you where a device is, how far away it is or who it belongs to. Phones, watches and earbuds change their address every few minutes, so one device can appear several times.
+
+## The wired network
+
+```bash
+aiov2_ctl --net status [--json]
+aiov2_ctl --net neighbors [--json]
+sudo aiov2_ctl --net listen [--iface eth0] [--seconds 30] [--json]
+sudo aiov2_ctl --net sweep [--iface eth0] --yes [--json]
+aiov2_ctl --net ports HOST [--ports 22,80,443] --yes [--json]
+```
+
+- `status` and `neighbors` only read: the link, and the hosts the system already knows.
+- `listen` is passive. It hears what hosts announce and sends nothing.
+- `sweep` sends one ARP request to each address on your own subnet and lists who answers. `ports` opens ordinary TCP connections to one host. Both send traffic, so they need `--yes` and only work on private addresses of a network this machine is on.
+- Nothing here attacks, spoofs or guesses passwords. Only sweep or check a network you own or have permission to look at.
+
 ## Monitor mode with your own tools, without losing the internet
 
 ```bash
@@ -54,4 +100,4 @@ aiov2_ctl --wifi-monitor status
 
 ## In the Ops app
 
-The Wi-Fi tab shows scans, and a Bluetooth tab appears when the internal card is there. The card is on the USB rail, so both need that rail on. See [Ops App](Ops-App).
+The Wi-Fi tab has pages for scans, channels, Survey and Sense. A Bluetooth tab appears when the internal card is there, and a Network tab when there is a wired port. The card is on the USB rail, so Survey, Sense and Bluetooth need that rail on. See [Ops App](Ops-App).

@@ -4,7 +4,7 @@ The aim here is clarity and practicality — this is not guesswork, and it is no
 
 ## Hardware Installation Warning
 
-After installing the the **AIO v2** or the **RJ45 Ethernet and USB 3.0 expansion board**, if the uConsole fails to boot or power on, **check the ribbon cable orientation immediately**.
+After installing the **AIO v2** or the **RJ45 Ethernet and USB 3.0 expansion board**, if the uConsole fails to boot or power on, **check the ribbon cable orientation immediately**.
 
 Make sure the AIOv2 ribbon cable is installed as per this image.
 <img style="width: 300px; height: auto;" alt="image" src="https://github.com/user-attachments/assets/d1924f03-a0d1-4a72-8cbb-6a60e4bd2ac3" />
@@ -291,6 +291,10 @@ Anything run as root uses the installed copy only. Install first (`sudo python3 
 ### Rails come up differently after a reboot
 
 The boot service sets every rail to off until you choose otherwise with `sudo aiov2_ctl --boot-rail <FEATURE> on`. Boot settings are read from the system config, `/usr/local/share/aiov2_ctl/config.json`, so set them with sudo. `aiov2_ctl --doctor` tells you when your user config and the system config disagree.
+
+### A radio page has nothing on it
+
+Each radio has its own page with the usual causes: [GPS](GPS), [LoRa Mesh](LoRa-Mesh), [SDR](SDR), [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth). If radio programs cannot open the SDR dongle, try `sudo aiov2_ctl --fix-sdr`.
 
 ### Something else
 

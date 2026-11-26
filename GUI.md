@@ -27,7 +27,13 @@ From here you can:
   - LoRa
   - SDR
   - USB
+- Set which rails come on at boot (**Rails on boot**)
+- Choose the boot device, SD or NVMe first (**Boot device**)
+- See, start, stop or restart `meshtasticd` and `readsb` (**App Services**)
 - See the current system power draw (battery-sourced)
+- See which companion devices are plugged in
+- Open the installer window (**Add or remove features…**)
+- See whether an update is waiting, and install it
 - Quit the GUI cleanly
 
 Each toggle maps directly to a GPIO pin.  
@@ -123,7 +129,7 @@ aiov2_ctl --no-autostart
 
 ## Single-instance Protection
 
-The GUI enforces a single running instance using shared memory.
+The GUI enforces a single running instance with a lock file in `~/.cache/aiov2_ctl`. A lock left behind by a crash is noticed and does not stop the next start.
 
 If you attempt to start it twice:
 
