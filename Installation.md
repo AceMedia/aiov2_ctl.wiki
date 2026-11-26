@@ -106,7 +106,7 @@ The installer window has the same thing as "Repair what is installed".
 
 ## Things to know
 
-- **Packages that are not in your package sources.** `meshtasticd` and `readsb` do not come from Debian. The installer says so and installs everything else. `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source.
+- **Packages that are not in your package sources.** `meshtasticd` does not come from Debian, and `readsb` is in Debian 13 but not Debian 12. The installer says which packages it could not find, installs everything else, and ends by naming the feature that did not go in. `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source; run the install again afterwards.
 - **A fresh system image.** Before the system has fetched its package lists, the plan cannot know which packages exist. It says so, and the install fetches the lists first.
 - **The ops app and console need the checkout.** If `install.sh` ran without `git`, it downloaded only the one program file. The plan then says the app and console cannot go in. Install `git` and run `install.sh` again.
 - **An older install.** Earlier versions kept the ops app in a folder of its own, `~/ops-agentic`. An install or update removes that folder when it holds nothing of yours (no changed files, nothing unpushed, nothing stashed), and otherwise leaves it and says why.

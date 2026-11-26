@@ -59,7 +59,7 @@ This powers the antenna input each time `readsb` starts. It stays on until the S
 
 - The tray's **App Services** menu shows whether `readsb` is running and can start, stop or restart it.
 - In the Ops app, the Everything tab shows how many aircraft `readsb` hears, as a count and nothing else, and only when `readsb` is already running. It never starts it.
-- `readsb` does not come from plain Debian. On a system without a source for it the installer says so and installs the rest.
+- `readsb` is in Debian 13 but not Debian 12. On a system without it the installer says so and installs the rest.
 
 ## If the dongle is not found
 
