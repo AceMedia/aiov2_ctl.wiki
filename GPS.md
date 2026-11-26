@@ -31,12 +31,18 @@ The GPS tab is there while the GPS rail is on. It has two pages.
 
 The app only talks to `gpsd` while this tab is showing.
 
+[![GPS, Live, indoors before a fix](img/app/tab-gps-live.png)](img/app/tab-gps-live.png)
+
+The picture was taken indoors, a minute after the rail came on, so there is no fix yet.
+
 ### Track
 
 - The position in four forms: decimal degrees, degrees and minutes, degrees minutes and seconds, and a Maidenhead locator.
 - A track recorder. It is off until you turn its switch on. While on, it writes where you go to a GPX file in `~/aiov2-captures/gps`. Stopping without having moved writes no file.
 - Trip figures and a north-up trace of the track with a scale bar. There are no map tiles and nothing is fetched.
 - The waypoints saved on the Live page, newest first.
+
+[![GPS, Track](img/app/tab-gps-track.png)](img/app/tab-gps-track.png)
 
 Track and waypoint files are private to your account (mode 600) and never leave the uConsole.
 

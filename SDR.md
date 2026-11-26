@@ -26,12 +26,14 @@ The top of the page is a spectrum with a waterfall under it and the frequency dr
 - **Tuning.** `<` and `>` step one channel. `<<` and `>>` seek: move to the next signal in this band and stop there.
 - **SCAN** keeps seeking through the band, waiting a few seconds on each signal. Press it again, or tune by hand, to stop.
 - **Frequency box.** Type a frequency in MHz (`98.8`, `145.5`, `27.185`) or a CB channel (`cb 19`) and press Enter.
-- **Bands and modes.** Ready-made bands set the mode and filter for you, among them broadcast FM, airband, 2 m and 70 cm amateur, marine VHF, PMR446, CB and NOAA weather. Modes are WFM, NFM, AM, USB and LSB.
-- **Listening, volume and squelch.** Squelch mutes the speaker until a signal is stronger than the level you set.
+- **Bands and modes.** Ready-made bands set the mode and filter for you, among them broadcast FM, airband, 2 m and 70 cm amateur, marine VHF, PMR446, CB and NOAA weather. There are also lists of CB channels and FM stations. Modes are WFM, FM, NFM, AM, USB, LSB and CW.
+- **Listen, volume and squelch.** Sound is off until you turn **Listen** on. Squelch mutes the speaker until a signal is stronger than the level you set.
 - **Upconverter.** For short wave with an upconverter such as the Nooelec Ham It Up (+125 MHz), or a custom offset. With it set, you tune the real frequency, for example 7.1 for 40 m.
 - **Bias-T.** See below.
 
 A signal meter shows how far the tuned signal stands over the noise, in dB.
+
+[![The SDR tab](img/app/tab-sdr.png)](img/app/tab-sdr.png)
 
 ## Bias-T
 

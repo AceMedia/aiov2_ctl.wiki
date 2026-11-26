@@ -20,7 +20,7 @@ In order: Home, Overview, Everything, Wi-Fi, Bluetooth, Network, Marauder, GPS, 
 | Flipper | while a Flipper Zero is plugged in |
 | Marauder | while an ESP32 Marauder board answers |
 
-The pictures below were taken with every rail off, so the hardware tabs are not in them.
+Most of the pictures below were taken with every rail off, so the hardware tabs are not in their tab bar.
 
 ## Keys
 
@@ -75,7 +75,7 @@ A, B, X and Y work with the back switch in gamepad mode. In keyboard mode they s
 
 ### Home
 
-A start screen: the clock, power and a ticker along the top; below, what is switched on and what it is doing, the machine's vitals, and the radios; then five soft keys on `F1` to `F5`. Tap a rail to switch it. It is drawn to be cheap on the battery and stops updating while hidden.
+A start screen: the clock, power and a ticker along the top; below, what is switched on and what it is doing, the machine's vitals, and the radios; then a row of soft keys on the function keys. Tap a rail to switch it. It is drawn to be cheap on the battery and stops updating while hidden.
 
 [![Home](img/app/app-01-home.png)](img/app/app-01-home.png)
 
@@ -86,6 +86,10 @@ Cards for battery and power, the rails and their switches, companions, GPS, LoRa
 On battery, each rail has a **Measure** button: it switches the rail, compares the battery's draw before and after, and remembers the result. It asks first. See [Power & Telemetry](Power-&-Telemetry).
 
 [![Overview](img/app/app-02-overview.png)](img/app/app-02-overview.png)
+
+With the rails on, the GPS, LoRa and SDR cards appear:
+
+[![Overview with every rail on](img/app/rails-on-overview.png)](img/app/rails-on-overview.png)
 
 ### Everything
 
@@ -128,6 +132,8 @@ The Bluetooth Low Energy devices advertising around you, heard passively on the 
 
 See [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth).
 
+[![Bluetooth, before a scan](img/app/tab-bluetooth.png)](img/app/tab-bluetooth.png)
+
 ### Network
 
 The wired link (cable, speed, address) and the hosts the system already knows about.
@@ -135,11 +141,13 @@ The wired link (cable, speed, address) and the hosts the system already knows ab
 - **Listen 30s** is passive: it hears what hosts announce and sends nothing.
 - **Sweep my subnet** and **Check ports** send traffic, so they ask first and only work on your own private network. Only use them on a network you own or have permission to look at.
 
-(Picture to be added: the one taken shows the addresses of a real network.)
+[![Network, with no cable plugged in](img/app/tab-network.png)](img/app/tab-network.png)
+
+The MAC addresses are covered in this picture.
 
 ### GPS, LoRa and SDR
 
-Each has its own page: [GPS](GPS), [LoRa Mesh](LoRa-Mesh), [SDR](SDR).
+Each has its own page, with pictures: [GPS](GPS), [LoRa Mesh](LoRa-Mesh), [SDR](SDR).
 
 ### Flipper and Marauder
 

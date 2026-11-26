@@ -40,6 +40,10 @@ The LoRa tab is there while the LoRa rail is on. It has three pages.
 
 Receiving is the default. Sending has to be switched on with **Allow sending** each time you open the tab, because a message goes out over the air.
 
+[![LoRa, Mesh](img/app/tab-lora-mesh.png)](img/app/tab-lora-mesh.png)
+
+The node names are covered in this picture and the next.
+
 ### Messages
 
 Every text message and check-in heard or sent, newest at the bottom, with a filter by channel. **Export history** saves it to a file.
@@ -51,6 +55,9 @@ Nodes that have told the mesh their position, drawn around this node by bearing 
 - Green: inside the ring. Amber: outside. Grey: not heard for 15 minutes.
 - It needs this node's own position (a GPS fix or a fixed position).
 - A node appears only if it sends its position. Nothing here is worked out from signal strength.
+- The Alerts list beside it names nodes inside the ring and nodes not heard for a while.
+
+[![LoRa, Radar](img/app/tab-lora-radar.png)](img/app/tab-lora-radar.png)
 
 ### Notices
 
