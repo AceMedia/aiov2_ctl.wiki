@@ -2,6 +2,23 @@ This page documents common issues, expected behaviour, and known hardware limita
 
 The aim here is clarity and practicality — this is not guesswork, and it is not distro-specific folklore. Where limitations exist, they are documented plainly.
 
+## Hardware Installation Warning
+
+After installing the the **AIO v2** or the **RJ45 Ethernet and USB 3.0 expansion board**, if the uConsole fails to boot or power on, **check the ribbon cable orientation immediately**.
+
+Make sure the AIOv2 ribbon cable is installed as per this image.
+<img style="width: 300px; height: auto;" alt="image" src="https://github.com/user-attachments/assets/d1924f03-a0d1-4a72-8cbb-6a60e4bd2ac3" />
+
+⚠ **Never connect the charger if the ribbon cable is installed the wrong way round.**  
+Doing so can permanently damage the uConsole mainboard.
+
+If the system does not power up after installing the expansion board:
+
+1. Disconnect all power immediately
+2. Remove the expansion board
+3. Re-check the ribbon cable orientation
+4. Only reconnect power once the cable is confirmed correct
+
 ---
 
 ## Audio & SDR Behaviour
@@ -61,6 +78,49 @@ This avoids misleading readings caused by USB negotiation, regulator losses, and
 - Differences under this threshold should be ignored
 
 This is intentional and based on real-world measurement stability.
+
+---
+
+## Boot preference set but live rail OFF
+
+If a feature is configured ON at boot but appears OFF live, check the boot apply path end-to-end.
+
+### 1) Check configured boot preferences
+
+```bash
+aiov2_ctl --boot-rails-status
+```
+
+### 2) Check boot service state
+
+```bash
+systemctl status aiov2-rails-boot.service --no-pager
+systemctl is-enabled aiov2-rails-boot.service
+```
+
+### 3) Check boot service logs for current boot
+
+```bash
+journalctl -u aiov2-rails-boot.service -b --no-pager
+```
+
+### 4) Check raw pin state and interpreted status
+
+```bash
+pinctrl get <pin>
+AIOV2_CTL_DEBUG=1 aiov2_ctl --status
+```
+
+Interpretation:
+
+- `hi/lo` should report source `(pinctrl)`
+- `--` should report source `(boot_default)`
+
+If needed, apply configured boot states immediately (without reboot):
+
+```bash
+sudo aiov2_ctl --apply-boot-rails
+```
 
 ---
 
@@ -157,6 +217,8 @@ The guiding principle is that **users should not bear any additional cost**.
 - **Full refund**
 - Shipping costs covered
 
+For more info see: https://forum.clockworkpi.com/t/statement-regarding-aio-v2-internal-usb-c-power-supply-issue-and-compensation-plan/21131
+
 ---
 
 ## RTC & Backup Battery (SR69 / Button Cell)
@@ -196,3 +258,40 @@ If you do not install a backup battery, the RTC will not retain time when the un
 - This limitation should be understood **before deployment**, especially for portable or field use
 
 This page will be updated if hardware revisions or official fixes change the situation.
+
+---
+
+## Install and update problems
+
+### The plan says a package is not in this system's package sources
+
+- `meshtasticd` and `readsb` do not come from Debian. `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source. Everything else still installs.
+- On a system that has never fetched its package lists the plan says so instead, and the install fetches them first.
+
+### The ops app could not be fetched
+
+The installer says GitHub would not let this account read the app's repository. Sign in with `gh auth login` (then `gh auth setup-git`), or clone it by hand to `~/ops-agentic`, and run the install again. Everything else is installed either way.
+
+### "Finish the update" in the tray or on `--status`
+
+An update from an older version pulls the new program but installs it with the old version's steps. Finish it with `sudo aiov2_ctl --install`, or run `aiov2_ctl --update` a second time. The same message appears when a feature could not be installed during an update.
+
+### The tray has a stock icon, or `--update` has nothing to pull
+
+`install.sh` had no `git` and downloaded the one program file, so there is no checkout. Install `git` and run `install.sh` again.
+
+### "Do not switch channel with sudo"
+
+Run `aiov2_ctl --channel` and `aiov2_ctl --update` as yourself. They ask for root only for the step that needs it.
+
+### A boot-rail command refuses to run
+
+Anything run as root uses the installed copy only. Install first (`sudo python3 ./aiov2_ctl.py --install`), then run the command as `aiov2_ctl`.
+
+### Rails come up differently after a reboot
+
+The boot service sets every rail to off until you choose otherwise with `sudo aiov2_ctl --boot-rail <FEATURE> on`. Boot settings are read from the system config, `/usr/local/share/aiov2_ctl/config.json`, so set them with sudo. `aiov2_ctl --doctor` tells you when your user config and the system config disagree.
+
+### Something else
+
+Run `aiov2_ctl --doctor` ([Health Check](Health-Check)), then see [Reporting Problems](Reporting-Problems).

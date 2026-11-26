@@ -3,10 +3,15 @@
 **aiov2_ctl** is a system-level control and telemetry tool for the  **HackerGadgets uConsole AIO v2 Upgrade Kit**.
 
 It provides:
-- GPIO power control (GPS, LoRa, SDR, USB)
+- GPIO power control (GPS, LoRa, SDR, USB), now and at boot
 - Battery-first power telemetry (hardware truth source)
 - Live power monitoring and delta measurement
 - A lightweight system tray GUI
+- An installer you can read before it runs: in a terminal, as a picker, or as a window, with an uninstall that removes only what it added
+- Updates on a stable or a beta channel
+- The uConsole Ops app: a full-screen window for rails, vitals, radios and settings, and the Ops console for the terminal
+- Passive Wi-Fi and Bluetooth listening, and read-mostly tools for a Flipper Zero or ESP32 Marauder board
+- A read-only health check for the uConsole (`--doctor`)
 - Turnkey setup for common radio and GNSS applications
 
 This tool is designed to feel like a **first-class system utility**, not a script.
@@ -15,19 +20,14 @@ This tool is designed to feel like a **first-class system utility**, not a scrip
 
 ## Quick Start
 
-Install required system packages:
+As yourself, not as root:
 
 ```bash
-sudo apt update
-sudo apt install -y python3 python3-pip python3-pyqt6 git
+curl -fsSLO https://raw.githubusercontent.com/AceMedia/aiov2_ctl/main/install.sh
+sh install.sh
 ```
-Then get and install:
 
-```bash
-git clone https://github.com/AceMedia/aiov2_ctl.git
-cd aiov2_ctl
-sudo python3 aiov2_ctl.py --install
-```
+It shows its plan and asks before changing anything. See [Installation](Installation) for the picker, the installer window and choosing features.
 
 Open a new shell and try:
 
@@ -104,24 +104,28 @@ These are documented plainly so users can make informed decisions.
 
 ## Wiki Structure
 
-Use the pages below depending on what you’re doing:
+**Setting up**
 
-## Wiki
+- **[Installation](Installation)**: the quick install, choosing features, the picker and the installer window
+- **[Uninstall](Uninstall)**: what is removed, what is left, removing one feature
+- **[Updates and Channels](Updates-and-Channels)**: updating, stable and beta
+- **[OS Compatibility & Requirements](OS-Compatibility-&-Requirements)**
 
-- **[Installation](https://github.com/AceMedia/aiov2_ctl/wiki/Installation)**  
-  System-wide install, updates, autostart, bash completion
+**Using it**
 
-- **[CLI Usage](https://github.com/AceMedia/aiov2_ctl/wiki/CLI-Usage)**  
-  Commands, measurement mode, examples
+- **[CLI Usage](CLI-Usage)**: commands, measurement mode, examples
+- **[GUI](GUI)**: the tray, the status window, the installer window
+- **[Ops App](Ops-App)**: the full-screen app, its tabs and keys
+- **[Power & Telemetry](Power-&-Telemetry)**: how power is measured, noise floor, why battery current matters
+- **[Applications](Applications)**: Meshtastic, SDR++, tar1090, PyGPSClient
 
-- **[GUI](https://github.com/AceMedia/aiov2_ctl/wiki/GUI)**  
-  Tray behaviour, left-click status window
+**Radios and companions**
 
-- **[Power & Telemetry](https://github.com/AceMedia/aiov2_ctl/wiki/Power-&-Telemetry)**  
-  How power is measured, noise floor, why battery current matters
+- **[Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth)**: the radios, passive scanning and listening
+- **[Companion Devices](Companion-Devices)**: Flipper Zero and ESP32 Marauder boards
 
-- **[Applications](https://github.com/AceMedia/aiov2_ctl/wiki/Applications)**  
-  Meshtastic, SDR++, tar1090, PyGPSClient
+**When something is wrong**
 
-- **[Troubleshooting](https://github.com/AceMedia/aiov2_ctl/wiki/Troubleshooting)**  
-  Known hardware limits, SDR audio, Wi-Fi/Bluetooth power, compensation options
+- **[Health Check](Health-Check)**: `aiov2_ctl --doctor`
+- **[Troubleshooting](Troubleshooting)**: known hardware limits, SDR audio, Wi-Fi/Bluetooth power, install and update problems
+- **[Reporting Problems](Reporting-Problems)**: logs, crash reports and opening an issue

@@ -1,92 +1,111 @@
-This page covers getting **aiov2_ctl** installed and kept up to date.  
-The goal is a clean, system‑level install that behaves like a native utility, not a one‑off script.
+# Installation
 
----
+`aiov2_ctl` installs itself and, if you want them, the tray, the ops app, the ops console and the radio tools. Every route below uses the same installer and the same plan, so the terminal, the picker and the installer window all do the same thing.
 
-## Requirements
+The installer:
 
-- **Debian Trixie** (recommended and tested)
-- **Python 3.10+**
-- **sudo access**
-- **uConsole with AIO v2 board** installed
+- shows its plan and asks before it changes anything;
+- installs the packages each feature needs with `apt`;
+- never switches a rail on, never starts a radio, and makes nothing start at boot except its own two housekeeping units and, only if you pick it, the tray at login;
+- runs as root only what needs root. Anything in your home folder is done as you.
 
-Notes:
-- Other Debian-based systems *may* work, but Trixie is the reference platform.
-- Power and GPIO features require the AIO v2 hardware to be present.
+## Quick install
 
----
-
-## Install
-
-From the project directory:
+On a uConsole running Debian or Raspberry Pi OS, as yourself (not as root):
 
 ```bash
-sudo python3 aiov2_ctl.py --install
+curl -fsSLO https://raw.githubusercontent.com/AceMedia/aiov2_ctl/main/install.sh
+sh install.sh
 ```
 
-This will:
+`install.sh` keeps a checkout of this repository in `~/aiov2_ctl-ace`, checks the program is a whole Python file, says what it is about to run as root, and then runs the installer. If `git` is missing it offers to install it first.
 
-- Install required Python dependencies (system-wide)
-- Copy `aiov2_ctl` to `/usr/local/bin`
-- Install icons and assets to `/usr/local/share/aiov2_ctl`
-- Install Bash tab completion
-
-Once complete, open a **new shell** so tab completion is available.
-
-Quick sanity check:
+To see the plan without changing anything (no root needed):
 
 ```bash
-aiov2_ctl --status
+sh install.sh --dry-run
 ```
 
----
+[![The plan from install.sh --dry-run](img/install/cli-05-install-plan.png)](img/install/cli-05-install-plan.png)
 
-## Updating
+The installer prints every step and asks once:
 
-To pull the latest version and reinstall:
+[![The installer asking before it changes anything](img/install/cli-06-install-question.png)](img/install/cli-06-install-question.png)
+
+When it finishes it lists what happened to each feature:
+
+[![The result of an install](img/install/cli-07-install-result.png)](img/install/cli-07-install-result.png)
+
+## Features
+
+| Key | What it is | In the usual set |
+|---|---|---|
+| `core` | The controller and command line | always |
+| `tray` | The system tray | yes |
+| `app` | The ops app (the full-screen window) | yes |
+| `console` | The ops console (terminal) | yes |
+| `gps` | GPS (`gpsd`) | yes |
+| `mesh` | LoRa mesh (`meshtasticd`) | yes |
+| `sdr` | Software radio (`rtl-sdr`, and a check that recovers `readsb`) | yes |
+| `adsb` | Aircraft receiver (`readsb`) | no |
+| `listening` | Passive Wi-Fi and Bluetooth listening without a password | yes |
+| `flipper` | The rule that lets you open a Flipper Zero or ESP32 board on USB | yes |
+| `autostart` | Start the tray when you log in | no |
+
+See what is installed at any time:
 
 ```bash
-aiov2_ctl --update
+aiov2_ctl --features
 ```
 
-This:
-- Runs a fast‑forward `git pull`
-- Re-runs the installer with sudo
-- Preserves your existing setup
+[![aiov2_ctl --features](img/install/cli-01-features.png)](img/install/cli-01-features.png)
 
-Do **not** run `--update` with sudo directly.
+## Choosing features
 
----
-
-## GUI Autostart
-
-Enable the tray GUI to start automatically on login:
+In a terminal:
 
 ```bash
-aiov2_ctl --autostart
+sh install.sh --only core,tray          # just these, and what they need
+sudo aiov2_ctl --install --all          # everything
+sudo aiov2_ctl --install --pick         # a picker in the terminal
 ```
 
-Disable it again:
+[![The terminal picker](img/install/cli-08-install-picker.png)](img/install/cli-08-install-picker.png)
+
+In a window, from the start menu ("AIO v2 installer") or:
 
 ```bash
-aiov2_ctl --no-autostart
+aiov2_ctl --installer
 ```
 
-Details:
-- Uses standard XDG autostart (`~/.config/autostart`)
-- Starts a few seconds after login
-- Safe to enable and disable repeatedly
+Tick what you want. "The usual set", "Everything" and "Only what is needed" set the ticks for you.
 
----
+[![The installer window: choose what to install](img/install/gui-01-choose.png)](img/install/gui-01-choose.png)
 
-## After Install
+"See the plan" shows exactly what will happen. Nothing has changed yet at this point.
 
-Most users will want to:
+[![The installer window: the plan](img/install/gui-09-plan-to-install.png)](img/install/gui-09-plan-to-install.png)
 
-- Enable GUI autostart
-- Install the optional radio / GNSS apps:
-  ```bash
-  sudo aiov2_ctl --add-apps
-  ```
-- Reboot once to ensure everything is cleanly initialised
+The window shows the installer's output while it works, and the result at the end.
 
+[![The installer window: finished](img/install/gui-10-installed.png)](img/install/gui-10-installed.png)
+
+## Repair
+
+If a file the installer wrote has gone missing, put back what is recorded as installed:
+
+```bash
+sudo aiov2_ctl --repair
+```
+
+The installer window has the same thing as "Repair what is installed".
+
+[![The installer window: the repair plan](img/install/gui-12-repair-plan.png)](img/install/gui-12-repair-plan.png)
+
+## Things to know
+
+- **Packages that are not in your package sources.** `meshtasticd` and `readsb` do not come from Debian. The installer says so and installs everything else. `sudo aiov2_ctl --add-apps` sets up the Meshtastic package source.
+- **A fresh system image.** Before the system has fetched its package lists, the plan cannot know which packages exist. It says so, and the install fetches the lists first.
+- **The tray at login** is not in the usual set. Add it with `aiov2_ctl --autostart`.
+
+See also: [Uninstall](Uninstall), [Updates and Channels](Updates-and-Channels), [OS Compatibility & Requirements](OS-Compatibility-&-Requirements).

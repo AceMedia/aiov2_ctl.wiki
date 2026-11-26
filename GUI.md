@@ -33,6 +33,17 @@ From here you can:
 Each toggle maps directly to a GPIO pin.  
 There is no intermediate state or software abstraction — toggling is immediate.
 
+### Rails on boot submenu
+
+The right-click menu includes a **Rails on boot** submenu for per-feature boot preferences.
+
+Important distinction:
+
+- Main feature toggles = **live rail state now**
+- **Rails on boot** toggles = **persisted boot preference**
+
+So a feature may be OFF in the main live toggle while still set ON in boot preference (or vice versa), depending on current runtime state.
+
 ---
 
 ### Left-click (Status Window)
@@ -72,6 +83,13 @@ This ensures:
 - No hidden smoothing or averaging
 
 If telemetry is unavailable, the GUI will show `n/a` rather than guessing.
+
+When debugging status/source mismatches, compare:
+
+```bash
+pinctrl get <pin>
+AIOV2_CTL_DEBUG=1 aiov2_ctl --status
+```
 
 ---
 
@@ -141,3 +159,31 @@ It exists to answer three questions quickly:
 
 Anything more complex belongs in the CLI.
 
+---
+
+## Add or remove features
+
+The tray's menu has "Add or remove features", which opens the installer window. It is also in the start menu as "AIO v2 Installer", and from a terminal:
+
+```bash
+aiov2_ctl --installer
+```
+
+Run it as yourself; it asks for root when it installs.
+
+[![The installer window](img/install/gui-01-choose.png)](img/install/gui-01-choose.png)
+
+Unticking a feature that is installed removes it. The plan says so before anything happens.
+
+[![The plan when a feature is being removed](img/install/gui-04-plan-to-remove.png)](img/install/gui-04-plan-to-remove.png)
+
+See [Installation](Installation) and [Uninstall](Uninstall).
+
+## The Ops app
+
+The tray is the small tool. The full-screen window is the Ops app: see [Ops App](Ops-App).
+
+## If the tray does not appear
+
+- `PyQt6 could not be imported` although `python3-pyqt6` is installed usually means a virtualenv Python is first on your `PATH` (the PyGPSClient installer can do this). Check `which python3`. The tool retries with `/usr/bin/python3` by itself.
+- On GNOME the tray needs the AppIndicator extension: `sudo apt install gnome-shell-extension-appindicator`.

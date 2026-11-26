@@ -86,6 +86,40 @@ Always power on the required module before launching related software.
 
 ---
 
+## Rail Boot State Commands
+
+Set per-feature rail state to apply at system boot:
+
+```bash
+aiov2_ctl --boot-rail <FEATURE> on
+aiov2_ctl --boot-rail <FEATURE> off
+aiov2_ctl --boot-rail <FEATURE> status
+aiov2_ctl --boot-rails-status
+```
+
+Supported features:
+
+- `GPS`
+- `LORA`
+- `SDR`
+- `USB`
+
+Examples:
+
+```bash
+aiov2_ctl --boot-rail SDR on
+aiov2_ctl --boot-rail LORA off
+aiov2_ctl --boot-rail SDR status
+aiov2_ctl --boot-rails-status
+```
+
+Notes:
+
+- `on/off` updates effective boot configuration used by the boot service.
+- Settings are applied at startup by `aiov2-rails-boot.service`.
+
+---
+
 ## Measure Power Delta
 
 ```bash
@@ -287,3 +321,81 @@ Prints the full command reference and post‑install tips.
 - USB rail and reported adapter values are ignored
 - Short spikes matter more than averages
 - Noise floor is approximately **±0.05 W**
+
+---
+
+## Installing, removing and updating
+
+Full details: [Installation](Installation), [Uninstall](Uninstall), [Updates and Channels](Updates-and-Channels).
+
+```bash
+aiov2_ctl --features                       # what can be installed, what is on by default, what is here now
+aiov2_ctl --features --json                # the same as data
+aiov2_ctl --install --dry-run              # the plan, in plain words; changes nothing and needs no root
+sudo aiov2_ctl --install                   # a new machine: the usual set. One already set up: what it has, brought up to date
+sudo aiov2_ctl --install --all             # everything, including the aircraft receiver and tray at login
+sudo aiov2_ctl --install --only core,tray  # just these (and what they need)
+sudo aiov2_ctl --install --without app,console
+sudo aiov2_ctl --install --pick            # tick the features you want on screen, then see the plan
+sudo aiov2_ctl --install --yes             # do not ask; needed when there is no terminal to ask on
+aiov2_ctl --installer                      # the same as a window; run it as yourself
+sudo aiov2_ctl --repair                    # put back what is recorded as installed and has gone missing
+sudo aiov2_ctl --apply --keep core,tray,gps  # make the installed features exactly these: the rest are removed
+sudo aiov2_ctl --uninstall --only flipper  # remove one feature, and whatever cannot work without it
+sudo aiov2_ctl --uninstall                 # remove everything this tool installed
+aiov2_ctl --update                         # run it as yourself; it asks before it uses root
+aiov2_ctl --channel                        # which channel this is on, and what is waiting
+aiov2_ctl --channel beta                   # switch to beta, then update
+aiov2_ctl --channel stable                 # and back
+```
+
+## Health check
+
+```bash
+aiov2_ctl --doctor
+```
+
+Read only. See [Health Check](Health-Check).
+
+## Boot device
+
+```bash
+aiov2_ctl --boot-device status
+sudo aiov2_ctl --boot-device sd
+sudo aiov2_ctl --boot-device nvme
+sudo aiov2_ctl --boot-device toggle
+```
+
+Sets whether the CM5 bootloader tries SD/eMMC or NVMe first, by editing `BOOT_ORDER` with `rpi-eeprom-config --apply` (`sd` is `0xf61`, `nvme` is `0xf16`). It needs the `rpi-eeprom` package and takes effect at the next reboot. `status` needs no root.
+
+## Radios and companions
+
+```bash
+aiov2_ctl --wifi radios [--json]
+aiov2_ctl --wifi scan [--iface wlan0|wlan1] [--json] [--save]
+sudo aiov2_ctl --wifi-listen --iface wlan1 --channel 6 --seconds 60 --json
+sudo aiov2_ctl --wifi-listen --restore
+sudo aiov2_ctl --wifi-monitor on|off
+aiov2_ctl --wifi-monitor status
+aiov2_ctl --companions [--json]
+aiov2_ctl --flipper info | ls [/ext] | apps | open <APP>
+aiov2_ctl --flipper put LOCAL REMOTE [--force] | get REMOTE [LOCAL] | mkdir REMOTE
+aiov2_ctl --marauder info | scan [all|beacon] [--seconds N] | list [aps|stations] | channel [N] | stop
+```
+
+See [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth) and [Companion Devices](Companion-Devices).
+
+## SDR helpers
+
+```bash
+sudo aiov2_ctl --sdr-biastee on|off
+aiov2_ctl --sdr-biastee status
+```
+
+Powers the SDR antenna input (bias tee) each time `readsb` starts, for an active antenna or inline LNA. Only switch it on with an antenna or LNA that expects DC power; it stays on until the SDR loses power.
+
+## Privileges
+
+- Anything run as root only ever executes the installed copy, `/usr/local/bin/aiov2_ctl`, which only root can change. A boot-rail or similar command run from a checkout in your home refuses and tells you to install first.
+- `sudo aiov2_ctl --setup-sudoers` adds `/etc/sudoers.d/aiov2_ctl` so the tray can change boot rails, the boot device and the `meshtasticd` and `readsb` services without a password. The rules are exact commands with no wildcards and are checked with `visudo` before they are written. `sudo aiov2_ctl --setup-sudoers --remove` takes them away.
+- Set `"require_signed_updates": true` in the system config to refuse an update whose newest commit is not validly signed.
