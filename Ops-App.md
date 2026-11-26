@@ -1,4 +1,4 @@
-# Ops App
+![AIO Ops: the uConsole AIO v2 ops app, with its four rails GPS, LoRa, SDR and USB](img/app/aio-ops-logo-full.png)
 
 The ops app is the full-screen window for the uConsole: the rails, vitals, radios and settings in one place. It is the `app` feature of the installer and opens from the start menu as "uConsole Ops", or from the tray's menu. Its code is `ops_gui/` in this repository.
 
@@ -70,6 +70,8 @@ A, B, X and Y work with the back switch in gamepad mode. In keyboard mode they s
 - **SHELL** is a small command line in your own account. It cannot run full-screen programs such as `top` or `nano`.
 - **WINDOW** opens your system's own terminal beside the app.
 - **CONSOLE** swaps to the [Ops Console](Ops-Console).
+
+![](img/app/divider.png)
 
 ## Tabs
 
@@ -164,6 +166,8 @@ Nine pages, described below.
 The tabs with their number keys, the keys, each rail's key with whether that rail is on now, the uConsole's buttons, and the companions: Flipper, gamepad, USB rail and the internal Wi-Fi and Bluetooth card.
 
 [![Help](img/app/app-07-help.png)](img/app/app-07-help.png)
+
+![](img/app/divider.png)
 
 ## Settings pages
 
