@@ -8,7 +8,7 @@ Click a picture to see it full size.
 
 ## Which tabs you see
 
-In order: Home, Overview, Everything, Wi-Fi, Bluetooth, Network, Marauder, GPS, LoRa, SDR, Flipper, Settings, Help, Wiki.
+In order: Home, Overview, Everything, Wi-Fi, Bluetooth, Network, Marauder, GPS, LoRa, SDR, Flipper, Games, Settings, Help, Wiki.
 
 | Tab | When it is there |
 |---|---|
@@ -19,6 +19,7 @@ In order: Home, Overview, Everything, Wi-Fi, Bluetooth, Network, Marauder, GPS, 
 | GPS, LoRa, SDR | while that rail is on |
 | Flipper | while a Flipper Zero is plugged in |
 | Marauder | while an ESP32 Marauder board answers |
+| Games | when you turn it on in Settings > General |
 | Wiki | when the Local wiki feature is installed |
 
 Most of the pictures below were taken with every rail off, so the hardware tabs are not in their tab bar.
@@ -29,6 +30,8 @@ Most of the pictures below were taken with every rail off, so the hardware tabs 
 |---|---|
 | `1` to `9` | open that tab |
 | `Tab` / `Shift`+`Tab` | next or previous tab |
+| Arrow keys | move the highlight, the same as the D-pad |
+| `Enter` | press what is highlighted |
 | `R` | refresh |
 | `S` | scan Wi-Fi |
 | `E` | Everything: open it and start a session |
@@ -53,10 +56,9 @@ The uConsole's own controls:
 
 | Control | What it does |
 |---|---|
-| D-pad left and right | previous or next tab |
-| D-pad up and down | move through lists |
-| A | main action: scan, start, save |
-| B | back, or leave full screen |
+| D-pad | move the highlight: up to the row of tabs, left and right along it, down into the page, and between the controls on a page |
+| A | press what is highlighted |
+| B | back one level: out of the page to the tabs, then out of full screen |
 | X | refresh |
 | Y | full screen |
 | Trackball buttons | right is back, middle is refresh |
@@ -179,11 +181,19 @@ is replaced by a line saying what it shows. Add either in Settings > Features or
 
 ![](img/app/divider.webp)
 
+### Games
+
+Off until you switch it on: **Settings > General > Show the Games tab**. It lists the games installed on the uConsole, the same ones the desktop's menu shows under Games, whether they came from a package, a Flatpak or an entry you added yourself. Choose one and press **Play**, `Enter` or **A** to start it; a game that draws in a terminal is opened in one. **Look again**, `R`, or **X** on the gamepad rereads the list after you install or remove a game.
+
+The app only starts the game. It downloads nothing and sends nothing.
+
+[![Games](img/app/app-08-games.webp)](img/app/app-08-games.webp)
+
 ## Settings pages
 
 ### General
 
-Appearance (follow the system, light or dark), the feature colour used for borders and highlights on every screen, whether to show the Home tab, how often the Overview checks the hardware, and whether the tray icon starts when you log in.
+Appearance (follow the system, light or dark), the feature colour used for borders and highlights on every screen, whether to show the Home tab, whether to show the Games tab, how often the Overview checks the hardware, and whether the tray icon starts when you log in.
 
 [![Settings, General](img/app/settings-01-general.webp)](img/app/settings-01-general.webp)
 
