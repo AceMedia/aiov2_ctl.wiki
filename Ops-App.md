@@ -205,13 +205,33 @@ The app only starts the program. It downloads nothing and sends nothing.
 
 ### General
 
-The display (light, dark or following the system; high contrast; the background as a dotted gradient, one flat colour or solid black; a font from the uConsole in place of the app's own), the feature colour used for borders and highlights on every screen, whether to show the Home tab, whether to show the Apps tab, whether to open in full screen at login, how often the Overview checks the hardware, and whether the tray icon starts when you log in.
+The display (light, dark or following the system; high contrast; the background as a dotted gradient, one flat colour or solid black; a font from the uConsole in place of the app's own), the feature colour used for borders and highlights on every screen, whether to show the Home tab, whether to show the Apps tab, whether to open in full screen at login, a screensaver (which one, and after how long), how often the Overview checks the hardware, and whether the tray icon starts when you log in.
 
 [![Settings, General](img/app/settings-01-general.webp)](img/app/settings-01-general.webp)
 
 High contrast, then the plain and black backgrounds:
 
 [![High contrast and the plain and black backgrounds](img/clips/looks.webp)](img/clips/looks.webp)
+
+The screensaver is off until you switch it on here. Choose which one and how long to wait (1, 2, 5, 10 or 30 minutes); Show brings it up straight away. After that long with nothing touched it covers the app's window. Any key, button, click or movement of the pointer takes it away, and that touch does nothing else. It only draws: no rail is switched and nothing is saved.
+
+[![Settings, General: the screensaver's options](img/app/settings-01-general-screensaver.webp)](img/app/settings-01-general-screensaver.webp)
+
+Mandelbrot is a slow dive into the set, coloured from the feature colour:
+
+[![The Mandelbrot screensaver](img/app/saver-mandelbrot.webp)](img/app/saver-mandelbrot.webp)
+
+System shows the processor, temperature, memory and disk, with the last three minutes of processor and temperature as graphs:
+
+[![The system screensaver](img/app/saver-system.webp)](img/app/saver-system.webp)
+
+Starfield, falling code, and a clock that drifts so nothing stays lit in one place:
+
+[![The starfield screensaver](img/app/saver-stars.webp)](img/app/saver-stars.webp)
+
+[![The falling code screensaver](img/app/saver-rain.webp)](img/app/saver-rain.webp)
+
+[![The clock screensaver](img/app/saver-clock.webp)](img/app/saver-clock.webp)
 
 ### Notifications
 
