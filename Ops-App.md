@@ -8,13 +8,17 @@ The app sends nothing anywhere by itself. Logs and crash reports are off until y
 
 Click a picture to see it full size.
 
+Only one copy of the app runs at a time. Start it again while it is already open, from the start menu or the tray, and the window already running is brought to the front instead of a second copy starting. Two copies would fight over the SDR dongle and peg a core, so this is deliberate.
+
+Right-click opens a context menu for whatever is under the pointer: a rail or antenna card (turn it on or off, open its tab, info), a list row (copy and the actions for that row), a Flipper item, a map waypoint, an app tile, a power finding (look closer), and painted panels and single cards as well. Each surface offers only what makes sense there. Over genuinely empty background right-click still goes back a level, and back is always on **Esc** and the **B** button too. The top tabs are the one exception: they have no menu. To reorder them, drag a tab along the row with the right button, as below.
+
 ## Which tabs you see
 
-In order: Home, Overview, Everything, Wi-Fi, Bluetooth, Network, Marauder, GPS, LoRa, SDR, Flipper, Apps, Settings, Help, Wiki.
+In order: Home, Everything, Wi-Fi, Bluetooth, Network, Marauder, GPS, LoRa, SDR, Flipper, Apps, Settings, Help, Wiki.
 
 | Tab | When it is there |
 |---|---|
-| Overview, Everything, Wi-Fi, Settings, Help | always |
+| Everything, Wi-Fi, Settings, Help | always |
 | Home | unless you turn it off in Settings > General |
 | Bluetooth | while the internal Wi-Fi and Bluetooth card is there (it is on the USB rail) |
 | Network | when the uConsole has a wired network port |
@@ -26,11 +30,13 @@ In order: Home, Overview, Everything, Wi-Fi, Bluetooth, Network, Marauder, GPS, 
 
 Most of the pictures below were taken with every rail off, so the hardware tabs are not in their tab bar.
 
+You can reorder the tabs by dragging one along the top row with the right button; the order is remembered and comes back next time. A tab that appears later, when you switch a rail on or install a feature, slots into your order rather than resetting it. Installing or removing an optional feature in Settings > Features adds or takes away its tab there and then, without restarting the app. The number keys `1` to `9` follow the tabs as you see them, left to right, so after you reorder them the numbers match the new order.
+
 ## Keys
 
 | Key | What it does |
 |---|---|
-| `1` to `9` | open that tab |
+| `1` to `9` | open that tab, counting along the row as you see it |
 | `Tab` / `Shift`+`Tab` | next or previous tab |
 | Arrow keys | move the highlight, the same as the D-pad |
 | `Enter` | press what is highlighted |
@@ -86,21 +92,11 @@ Moving round with the D-pad:
 
 ### Home
 
-A start screen: the clock, power and a ticker along the top; below, what is switched on and what it is doing, the machine's vitals, and the radios; then a row of soft keys on the function keys. Tap a rail to switch it. It is drawn to be cheap on the battery and stops updating while hidden.
+The landing screen, and the one dashboard. Along the top are the clock, power and a ticker; below, what is switched on and what it is doing, the machine's vitals, the radios, the last Wi-Fi scan, the network address and any power warnings; then a row of soft keys on the function keys. A part with nothing to show stays hidden. Tap a rail to switch it. On battery, right-click a rail in the rack for **Measure draw**: it switches the rail, compares the battery's draw before and after, remembers the result and asks first (see [Power & Telemetry](Power-&-Telemetry)). It is drawn to be cheap on the battery and stops updating while hidden.
+
+Home does not mention a Flipper Zero unless one is plugged in. While one is, a small framed block appears in the rack, under USB: its name, whether it is connected (`CONNECTED`, `BRIDGE` while its USB-UART Bridge app is running, `NO ANSWER` while its command line is not answering), what the link is being used for (`CLI READY`, `SHOWING ITS DISPLAY`, `RUNNING A COMMAND`), and then as much of its firmware, battery, SD card and port as fits. Tap it to open the Flipper tab. Unplug the Flipper and the block goes. See [Companion Devices](Companion-Devices).
 
 [![Home](img/app/app-01-home.webp)](img/app/app-01-home.webp)
-
-### Overview
-
-Cards for battery and power, the rails and their switches, companions, GPS, LoRa and SDR status (each while its rail is on), the last Wi-Fi scan, the network address and power warnings. A card with nothing to show stays hidden. You choose the cards and their order in Settings > Dashboard.
-
-On battery, each rail has a **Measure** button: it switches the rail, compares the battery's draw before and after, and remembers the result. It asks first. See [Power & Telemetry](Power-&-Telemetry).
-
-[![Overview](img/app/app-02-overview.webp)](img/app/app-02-overview.webp)
-
-With the rails on, the GPS, LoRa and SDR cards appear:
-
-[![Overview with every rail on](img/app/rails-on-overview.webp)](img/app/rails-on-overview.webp)
 
 ### Everything
 
@@ -131,7 +127,7 @@ Passive listening only. Five pages:
 - **Channels.** Networks per channel, with plain advice: the quietest of 1, 6 and 11, and empty 5 GHz channels.
 - **Radios and saved.** The Wi-Fi radios, and saved scans (private, in `~/aiov2-captures`).
 - **Survey.** What the internal radio hears in monitor mode: access points, devices, probing devices, deauthentication bursts (detection only) and how busy each channel is. It can save a capture that keeps no data payload, no key-exchange (EAPOL) frame and no authentication body, and a wardriving log exported as a WiGLE CSV. It never transmits and always puts the radio back.
-- **Sense.** Notices when the Wi-Fi signals near the uConsole vary more than their baseline. Movement near a path is one cause; interference and a transmitter changing power are others. It is a coarse sensor, not a camera: it cannot see who, what or where.
+- **Sense.** Notices when the Wi-Fi signals near the uConsole vary more than their baseline. Movement near a path is one cause; interference and a transmitter changing power are others. It is a coarse sensor, not a camera: it cannot see who, what or where. The chart shows how much the signal varies, in dB over its learned quiet level, with the lines where it counts as varying and as steady again; it is dashed where too few readings arrive to trust and left blank where none arrive. A thin second line shows how much the links vary together, which is agreement between links and not a location. The waterfall under it has a row for each link in the theme's own colours, where a stronger colour means more variation and nothing else.
 
 Survey and Sense need the USB rail on and the `listening` feature. See [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth).
 
@@ -218,7 +214,7 @@ The app only starts the program. It downloads nothing and sends nothing.
 
 ### General
 
-The display (light, dark or following the system; high contrast; the background as a dotted gradient, one flat colour or solid black; a font from the uConsole in place of the app's own), the feature colour used for borders and highlights on every screen, whether to show the Home tab, whether to show the Apps tab, whether to open in full screen at login, a screensaver (which one, and after how long), how often the Overview checks the hardware, and whether the tray icon starts when you log in.
+The display (light, dark or following the system; high contrast; the background as a dotted gradient, one flat colour or solid black; a font from the uConsole in place of the app's own), the feature colour used for borders and highlights on every screen, whether to show the Home tab, whether to show the Apps tab, whether to open in full screen at login, a screensaver (which one, and after how long), how often the app checks the hardware, and whether the tray icon starts when you log in.
 
 [![Settings, General](img/app/settings-01-general.webp)](img/app/settings-01-general.webp)
 
@@ -230,7 +226,7 @@ The screensaver is off until you switch it on here. Choose which one and how lon
 
 [![Settings, General: the screensaver's options](img/app/settings-01-general-screensaver.webp)](img/app/settings-01-general-screensaver.webp)
 
-Mandelbrot is a steady dive into the set, coloured from the feature colour. Here a minute and a half of it is played back in a few seconds; on the uConsole it glides:
+Mandelbrot is a steady dive into the set, in a vivid spread of hues built from your feature colour. It always fills the screen, and steers its zoom towards the detail at the edges rather than into flat areas. Here a minute and a half of it is played back in a few seconds; on the uConsole it glides:
 
 [![The Mandelbrot screensaver diving into the set](img/clips/screensaver.webp)](img/clips/screensaver.webp)
 
@@ -254,7 +250,7 @@ What to tell you about, as pop-up notices inside the app and, if you want, deskt
 
 ### Dashboard
 
-Which cards show on the Overview and in what order, which rails appear, and what shows along the bottom of the window. **Reset to the default layout** puts it back.
+What shows along the bottom status bar, which is on every screen, Home included. Tick the items you want. **Reset to the defaults** puts it back.
 
 [![Settings, Dashboard](img/app/settings-03-dashboard.webp)](img/app/settings-03-dashboard.webp)
 
@@ -286,9 +282,13 @@ Everything Flipper related is optional and only appears when one is plugged in.
 
 ### Features
 
-What the installer has set up, with a button to add or remove each feature. Adding or removing one runs the same installer as the command line and asks first. Removing never uninstalls a package, switches a rail or deletes your saved settings. **Open the installer window** does several at once and repairs what is missing. The update channel is here too: **Switch channel** moves between stable and beta, and switching to beta turns on crash saving. If an update was left unfinished, a note says which kind: a newer version fetched into the checkout but never put in place (the old one is still running), or a new version in place whose installer has not run. Update finishes either. See [Installation](Installation) and [Updates and Channels](Updates-and-Channels).
+What the installer has set up, with a button to add or remove each feature. Adding or removing one runs the same installer as the command line and asks first. Removing never uninstalls a package, switches a rail or deletes your saved settings. **Open the installer window** does several at once and repairs what is missing. The update channel is here too: **Switch channel** moves between stable and beta, and switching to beta turns on crash saving. If an update was left unfinished, a note says which kind: a newer version fetched into the checkout but never put in place (the old one is still running), or a new version in place whose installer has not run. Update finishes either. A feature whose packages have updates waiting, or are missing, says so ("2 updates", "1 missing") and has an **Update** button that updates only that feature's packages. **Refresh package lists** fetches fresh lists, the one step that contacts the package servers. See [Installation](Installation) and [Updates and Channels](Updates-and-Channels).
 
 [![Settings, Features](img/app/settings-08-features.webp)](img/app/settings-08-features.webp)
+
+### Updates
+
+The system's own package updates, read from the package lists already on the uConsole: how many are waiting, the list, which need a restart (kernel, firmware or bootloader) and what a full upgrade would do on top. **Install updates** runs a plain upgrade in the page, with apt's output shown as it runs and a result line at the end that says whether to restart. On battery the button is off: plug in the charger first. A full upgrade is only done from a terminal. See [Updates and Channels](Updates-and-Channels).
 
 ### Debug
 

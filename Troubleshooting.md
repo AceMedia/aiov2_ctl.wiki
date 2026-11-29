@@ -81,6 +81,42 @@ This is intentional and based on real-world measurement stability.
 
 ---
 
+## Ran flat and hung: black screen, backlight on
+
+If the battery ran flat and the unit hung with a black screen and the backlight still on:
+
+1. Hold the power button for about 15 seconds. If that does not turn it off (on these units it often does
+   not), let it drain, or take a cell out.
+2. Charge it, start it, and check the card: `sudo dmesg | grep -i -E "mmc|ext4|error"`, and look for files that
+   are missing or empty. If the root filesystem was repaired at boot, it says so in the boot log.
+3. Turn on the battery guard so it does not happen again (see [Power & Telemetry](Power-&-Telemetry)).
+
+### Reading the state over SSH while the screen is dead
+
+If the unit is up and on the network but the screen shows nothing, read its state over SSH:
+
+```bash
+ssh <uconsole> aiov2_ctl --home
+```
+
+`--home` prints the Home tiles as text (rails, battery, CPU and temperature, Wi-Fi, GPS, services).
+`aiov2_ctl --battery` gives the full battery picture, and `aiov2_ctl --crash latest` shows the last saved
+crash if the app fell over. All of it is redacted, so it is safe to paste into a report with
+`aiov2_ctl --report`. See [CLI Usage](CLI-Usage) for the full list.
+
+### Avoiding a flat-battery freeze
+
+`aiov2_ctl --brownout-check` (also summarised in `--doctor`) reports each of these with its state and the exact
+change to make. It changes nothing.
+
+1. The voltage guard with a sync before shutdown: `aiov2_ctl --battery-guard on`. The single most valuable step. After a freeze, the tray reports the last recorded voltage from the black box on the next start, and aiov2_ctl --battery-guard calibrate --yes measures this pack so the guard fits it.
+2. Card mount options: `noatime,commit=60` on the `/` line of `/etc/fstab`, so writes are fewer and batched.
+3. Repair on boot: `fsck.repair=yes` in `/boot/firmware/cmdline.txt`, and fsck pass 1 for `/` in `/etc/fstab`.
+4. Logs in RAM: `Storage=volatile` in `/etc/systemd/journald.conf`, or log2ram.
+5. Peak draw: the CM5's peak draw is what sags the cells into the freeze; cap it with
+   `aiov2_ctl --power-profile battery` where available, or `arm_freq` in `config.txt`.
+6. Do not rely on upower's critical action: it works on the percentage, which this gauge gets wrong.
+
 ## Boot preference set but live rail OFF
 
 If a feature is configured ON at boot but appears OFF live, check the boot apply path end-to-end.
@@ -161,6 +197,22 @@ Key findings from testing and schematic review:
   - device disconnects
 
 Reducing the Rset value (or adding appropriate buffering) resolves the issue.
+
+---
+
+### The brown-out guard
+
+The app guards against this at the moment you switch the internal USB rail on, since the internal Wi-Fi and Bluetooth card sits on that rail. The first time a unit enables it, the app brings the rail up, waits for the card to appear, and watches for a few seconds through the Bluetooth init window where the brown-out bites. If the card drops off, the app reads that as the brown-out: it marks the unit affected, switches the rail straight back off and warns you, rather than letting the board sag. A clean watch is remembered, so later enables are instant. On a unit already marked affected, the app warns you before it enables the rail.
+
+The guard only reads the hardware and decides whether to hold the rail off; it changes nothing on the board.
+
+```bash
+aiov2_ctl --usb-rail-check    # whether this unit hits the brown-out (read only)
+aiov2_ctl --usb-rail-clear    # forget the marker, after swapping to fixed hardware
+aiov2_ctl --usb-rail-mark     # mark this unit affected, if you know its hardware browns out
+```
+
+It is a guard, not a fix: it protects the board, but reducing Rset (above) is still what makes Bluetooth reliable.
 
 ---
 

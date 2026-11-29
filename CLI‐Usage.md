@@ -45,6 +45,51 @@ Ideal for spotting transient spikes when enabling radios or USB devices.
 
 ---
 
+## Reading the state over SSH when the screen is dead
+
+After a brown-out the unit can come back with a dead screen while it is still reachable over SSH. These
+commands print the app's state as plain text, redacted the same way the Debug page is (no hostname, user,
+IP or MAC), so they are safe to paste into an issue. Everything here is read only except `--app restart`
+and `--crash clear --yes`, which spell the action out.
+
+```bash
+aiov2_ctl --home [--json]
+aiov2_ctl --battery [--json]
+aiov2_ctl --crash [list | show N | latest | clear --yes] [--json]
+aiov2_ctl --report [--save FILE] [--issue-url]
+aiov2_ctl --app [status | restart | log [-n 200]]
+```
+
+- `--home` is the one to reach for first: it prints the Home tiles as text - rails, battery percent, watts and
+  direction, CPU and temperature, Wi-Fi, GPS fix and the services that are running.
+- `--battery` is the detailed battery view: percent (honest or estimated), volts, amps, watts, direction,
+  time left (or that it is charging) and the per-rail draw measured earlier.
+- `--crash` lists the saved crash reports and prints one in full with its fingerprint. `clear --yes` removes
+  the saved reports, log and sessions.
+- `--report` prints the same report the app's Debug page prepares, and can save it to a file or print a
+  pre-filled issue link.
+- `--app` says whether the GUI is running and on which display, tails its log, or restarts it the safe way
+  (a SIGTERM to the running app, then a fresh start - never a hard kill).
+
+See [Troubleshooting](Troubleshooting) for how to use these after a flat-battery freeze.
+
+---
+
+## Power tools
+
+```bash
+aiov2_ctl --power-report [--json]
+aiov2_ctl --power-profile [status|performance|balanced|battery]
+aiov2_ctl --power-auto status|on|off|apply|set battery=<profile> charging=<profile>
+aiov2_ctl --benchmark [cpu|memory|disk|all|history] [--json] [--dir FOLDER]
+```
+
+A read only report of how the device is set up, with suggestions; performance, balanced and battery profiles
+(changing one needs sudo and lasts until the next reboot); a rule that picks the profile on battery and on charge
+while the tray or app runs; and a short benchmark with a history. See [Power Tools](Power-Tools).
+
+---
+
 ## Watch Mode
 
 ```bash
@@ -345,6 +390,14 @@ sudo aiov2_ctl --repair                    # put back what is recorded as instal
 sudo aiov2_ctl --apply --keep core,tray,gps  # make the installed features exactly these: the rest are removed
 sudo aiov2_ctl --uninstall --only flipper  # remove one feature, and whatever cannot work without it
 sudo aiov2_ctl --uninstall                 # remove everything this tool installed
+sudo aiov2_ctl --uninstall --only gps --packages  # and its packages that nothing staying uses
+aiov2_ctl --features packages              # each feature's packages: installed and available versions
+aiov2_ctl --features packages gps --json   # one feature, as data
+sudo aiov2_ctl --features update gps       # upgrade or install just that feature's packages
+sudo aiov2_ctl --features refresh          # apt-get update: the one step that contacts the package servers
+aiov2_ctl --system-updates                 # what system updates are waiting, and which need a restart
+sudo aiov2_ctl --system-updates apply      # install them (apt-get upgrade); refuses on battery
+sudo aiov2_ctl --system-updates apply --full --on-battery  # full-upgrade, and on battery anyway
 aiov2_ctl --update                         # run it as yourself; it asks before it uses root
 aiov2_ctl --channel                        # which channel this is on, and what is waiting
 aiov2_ctl --channel beta                   # switch to beta, then update
@@ -383,6 +436,9 @@ sudo aiov2_ctl --wifi-survey [--band 2g|5g|all] [--seconds N] [--pcap] [--json]
 sudo aiov2_ctl --bt-scan [--seconds 30] [--json]
 aiov2_ctl --net status | neighbors [--json]
 sudo aiov2_ctl --net listen [--seconds 30] [--json]
+aiov2_ctl --assess posture [--mine BSSID,...] [--json]
+aiov2_ctl --assess devices [--yes] [--json]
+sudo aiov2_ctl --assess link --bssid BSSID [--channel 6] [--seconds 20] [--json]
 aiov2_ctl --companions [--json]
 aiov2_ctl --flipper info | ls [/ext] | apps | open <APP>
 aiov2_ctl --flipper put LOCAL REMOTE [--force] | get REMOTE [LOCAL] | mkdir REMOTE
@@ -391,6 +447,8 @@ aiov2_ctl --marauder info | scan [all|beacon] [--seconds N] | list [aps|stations
 ```
 
 See [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth) and [Companion Devices](Companion-Devices).
+
+For a defensive, read-only check of your own network (encryption, WPS, evil twins, exposed services), see [Network Assessment](Network-Assessment).
 
 ## SDR helpers
 
@@ -421,8 +479,19 @@ aiov2_ctl --check-update           # look for an update and offer to install it
 
 Only run `--sync-rtc` once the system time is right, for example after it has been set from the network. See [Applications](Applications), [LoRa Mesh](LoRa-Mesh) and [GPS](GPS).
 
+## Common fixes
+
+```bash
+aiov2_ctl --fixes                              # check the fixes the uConsole community commonly needs
+sudo aiov2_ctl --fixes apply                   # apply the safe ones (asks first)
+sudo aiov2_ctl --fixes apply --only ant2 --yes # apply one consent-only fix by name
+```
+
+`--fixes` is read only and needs no root. It checks each common fix and shows its state, its risk and the exact command or config line that would fix it, grouped as safe, consent-only or documented. The apply path touches only the safe idempotent fixes unless a consent fix is named, backs up any file it edits to `*.pre-fix`, and refuses apt steps on battery. Nothing is applied without asking. See [Common Fixes](Common-Fixes).
+
 ## Privileges
 
 - Anything run as root only ever executes the installed copy, `/usr/local/bin/aiov2_ctl`, which only root can change. A boot-rail or similar command run from a checkout in your home refuses and tells you to install first.
 - `sudo aiov2_ctl --setup-sudoers` adds `/etc/sudoers.d/aiov2_ctl` so the tray can change boot rails, the boot device and the `meshtasticd` and `readsb` services without a password. The rules are exact commands with no wildcards and are checked with `visudo` before they are written. `sudo aiov2_ctl --setup-sudoers --remove` takes them away.
 - Set `"require_signed_updates": true` in the system config to refuse an update whose newest commit is not validly signed.
+
