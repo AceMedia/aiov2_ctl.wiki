@@ -8,6 +8,7 @@ The app sends nothing anywhere by itself. Logs and crash reports are off until y
 
 Click a picture to see it full size.
 
+
 Only one copy of the app runs at a time. Start it again while it is already open, from the start menu or the tray, and the window already running is brought to the front instead of a second copy starting. Two copies would fight over the SDR dongle and peg a core, so this is deliberate.
 
 When the app asks you to confirm something, or tells you something went wrong, it draws its own small box in the
@@ -20,9 +21,11 @@ Right-click opens a context menu for whatever is under the pointer: a rail or an
 
 The available tabs depend on your settings, installed features and connected hardware. Power, Ghost hunt and IGA can also appear. You can change the order of your tabs.
 
+The Radio, Satellites, Decoders, Transmit, Favourites, Files, Offline maps, Web access and Tool index tabs are opt-in: each is off until you switch it on in Settings. Radio sits on Settings > SDR, Transmit on Settings > Transmit, Decoders on Settings > General, and the rest, Offline maps included, are on Settings > Platform. Satellites also needs the SDR and GPS rails. See the sections below for each.
+
 | Tab | When it is there |
 |---|---|
-| Everything, Wi-Fi, Settings, Help | always |
+| Everything, Wi-Fi, Settings, Credits, Help | always |
 | Home | unless you turn it off in Settings > General |
 | Bluetooth | while the internal Wi-Fi and Bluetooth card is there (it is on the USB rail) |
 | Network | when the uConsole has a wired network port |
@@ -120,7 +123,30 @@ One session that records what every source that is already on can hear, side by 
 
 After Stop, or for a saved session, there is a map of the uConsole's own track with a mark for each network or address from a log saved during the session. A mark is where the uConsole was when it heard that thing strongest, not where the thing is. There are no map tiles and nothing is fetched. The track and marks can be saved as GPX or GeoJSON beside the session, privately.
 
+A cross marks a position reported by a mesh node itself. Tap it to see the age of its reported fix at the
+time the session captured it. A fix with no timestamp shows an unknown age. Mesh crosses can appear even
+when the uConsole has no GPS track.
+
+When the SDR tab’s receiver already has fresh spectrum data, Everything records the relative noise floor
+and the number of station candidates in the current receiver window. They appear on the chart and in CSV.
+A dot on the walk map shows where the uConsole had a GPS fix for that reading. Tap the track to read the
+values. A zero count means the detector found no candidates in that window. A gap means there was no
+fresh measurement.
+
+Notable network events in Everything and event rows in private Sense recordings include the shared GPS
+coordinates when a recent valid fix is available. Coordinates stay blank while the rail is off or the fix
+is invalid or stale.
+
 **Bookmark** (or `Ctrl`+`B` on this tab) keeps the last five minutes of readings as a small saved session of its own, with a note if you want one. While recording, that is the five minutes up to now; for a saved session you have opened, the five minutes up to the moment picked on the chart, or up to its end. It takes no reading and starts nothing, and with no readings it saves nothing. A bookmark is private like a session, opens from the saved sessions like any other, and is never deleted by itself.
+
+**Portable recovery.** Open a saved session and choose **Bundle → Export recovery bundle** to save the original
+session records, including bookmark notes, with the observations shown on its walk map. The private
+`.aio-recovery.zip` can contain coordinates and Wi-Fi, Bluetooth or mesh identifiers. Share it only with the
+people you intend to share those details with.
+
+Choose **Bundle → Import recovery bundle** to check the archive and preview the readings, events, map
+observations and skipped data. Confirm to save a new local session. Cancel leaves your saved sessions as
+they were. The imported map uses the bundled observations when the original capture logs are unavailable.
 
 [![Everything](img/app/app-03-everything.webp)](img/app/app-03-everything.webp)
 
@@ -130,7 +156,7 @@ A session of a minute and a half, played back in a few seconds:
 
 ### Wi-Fi
 
-Passive listening only. Five pages:
+Five pages for scans, survey and sensing:
 
 - **Networks.** Press Scan (or `S`) to list networks, strongest first, with what each radio heard of them. Filter by name or address.
 - **Channels.** Networks per channel, with plain advice: the quietest of 1, 6 and 11, and empty 5 GHz channels.
@@ -138,7 +164,7 @@ Passive listening only. Five pages:
 - **Survey.** What the internal radio hears in monitor mode: access points, devices, probing devices, deauthentication bursts (detection only) and how busy each channel is. It can save a capture that keeps no data payload, no key-exchange (EAPOL) frame and no authentication body, and a wardriving log exported as a WiGLE CSV. It never transmits and always puts the radio back.
 - **Sense.** Notices when the Wi-Fi signals near the uConsole vary more than their baseline. Movement near a path is one cause; interference and a transmitter changing power are others. It is a coarse sensor, not a camera: it cannot see who, what or where. The chart shows how much the signal varies, in dB over its learned quiet level, with the lines where it counts as varying and as steady again; it is dashed where too few readings arrive to trust and left blank where none arrive. A thin second line shows how much the links vary together, which is agreement between links and not a location. The waterfall under it has a row for each link in the theme's own colours, where a stronger colour means more variation and nothing else.
 
-Survey and Sense need the USB rail on and the `listening` feature. See [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth).
+Survey and monitor-mode sensing need the USB rail on and the `listening` feature. Sense includes the presence scope and, where the CM4 firmware supports it, CSI as an alternative source. Survey uses the shared wardrive logger for WiGLE exports. See [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth).
 
 [![Wi-Fi](img/app/app-04-wi-fi.webp)](img/app/app-04-wi-fi.webp)
 
@@ -146,7 +172,7 @@ Survey and Sense need the USB rail on and the `listening` feature. See [Wi-Fi an
 
 The Bluetooth Low Energy devices advertising around you, heard passively on the internal card. It never sends a scan request, connects, pairs or advertises. A scan stops by itself.
 
-- Each row has a name if the device sends one, who made it, what sort of address it uses and how strong its signal is here.
+- Each row has a name if the device sends one, who made it, what sort of address it uses and how strong its signal is here. The main scan also uses decoded advertisement hints and shows decoded fields in the row tooltip.
 - It cannot tell you where a device is, how far away it is or who it belongs to.
 - Phones, watches and earbuds change their address every few minutes, so one device can appear as several rows.
 - It remembers fixed addresses heard on other days, and you can mark addresses as your own. Addresses that change are never stored.
@@ -169,6 +195,10 @@ The wired link (cable, speed, address) and the hosts the system already knows ab
 
 The MAC addresses are covered in this picture.
 
+Enable **Passive traffic monitor** in Settings > Platform to listen on your own private wired subnet from Network. It shows traffic summaries with no capture saved. The same tab shows MQTT bridge status; configure the broker, topic and credentials under Settings > Platform.
+
+<!-- image: tab-network-traffic.png - passive traffic and MQTT status -->
+
 ### GPS, LoRa and SDR
 
 Each has its own page, with pictures: [GPS](GPS), [LoRa Mesh](LoRa-Mesh), [SDR](SDR).
@@ -186,7 +216,7 @@ The Marauder tab runs the passive Wi-Fi scans of an ESP32 Marauder board; no att
 
 ### Settings
 
-Nine pages, described below.
+Settings groups the app preferences into pages, including Display for the Pixel and Spectral skins.
 
 [![Settings](img/app/app-06-settings.webp)](img/app/app-06-settings.webp)
 
@@ -195,6 +225,10 @@ Nine pages, described below.
 The tabs with their number keys, the keys, each rail's key with whether that rail is on now, the uConsole's buttons, and the companions: Flipper, gamepad, USB rail and the internal Wi-Fi and Bluetooth card.
 
 [![Help](img/app/app-07-help.webp)](img/app/app-07-help.webp)
+
+### Credits
+
+Beside Help, the Credits panel thanks contributors. Press **Play** for rolling credits and a chiptune, and **Stop** to end them. See [Credits](Credits).
 
 ### Wiki
 
@@ -234,6 +268,38 @@ The recommended **Terminal** feature supports multiple shell tabs. A real, inter
 can work in a shell without leaving the window or opening a second terminal program. It runs your own login shell
 in a pseudo terminal, as you and never as root, so full-screen programs such as `top`, `nano` and `less` work
 here. This is where the small shell that used to live in the drawer has gone.
+
+### Radio
+
+A retro FM tuner beside SDR, sharing the one dongle: a lit dial, presets and a signal meter. It is opt-in and receive only. See [Radio](Radio).
+
+### Satellites
+
+Upcoming satellite passes for your position, with one tap to tune to a pass on the shared receiver. It is opt-in and needs the SDR and GPS rails. See [Satellites](Satellites).
+
+### Decoders
+
+An operational receive-only decoder panel. Start and stop supported receivers, view results, decode SAME alerts and classify sub-GHz survey captures and remotes. Other cards show tool readiness. See [Decoders](Decoders).
+
+### Transmit
+
+A screen over the gated builders where a frame is built and previewed only. No transmit-capable radio is fitted, so every path runs through the one audited transmit guard. See [Transmit](Transmit).
+
+### Favourites and Files
+
+Favourites uses the same saved-items store as SDR stations and Radio presets. Each frequency, channel or place has a Go action. Files browses the capture catalogue shared with Media and keeps short notes. Both are opt-in. See [Saved Items](Saved-Items).
+
+### Offline maps
+
+Saves map tiles for an area to disk so the Map tab can draw it with no signal. The Map and Offline maps tabs share their download controls and cache. See [Offline Maps](Offline-Maps).
+
+### Web access
+
+A read-only status page a paired phone can reach over the local network. It is opt-in, serves nothing until you open it and has no action endpoints. See [Web Access](Web-Access).
+
+### Tool index
+
+A searchable index of every tool in the app, reachable from Help and opt-in. It shows the tab each tool lives on and whether it is ready.
 
 ## Settings pages
 
@@ -341,6 +407,52 @@ See [Reporting Problems](Reporting-Problems).
 
 [![Settings, Debug](img/app/settings-09-debug.webp)](img/app/settings-09-debug.webp)
 
+### Watch list
+
+The frequencies, channels and signatures you want a short alert tone for when one comes in. The tone itself is off until you switch Alert tones on in Settings > Platform.
+
+### SDR
+
+The receiver's own preferences: the saved ppm oscillator correction, the upconverter offset and the defaults the SDR tab opens with. See [SDR](SDR).
+
+### Transmit
+
+The gate for the one audited transmit path, off by default. It stays off until you switch it on, and no transmit-capable radio is fitted, so nothing is ever sent. See [Transmit](Transmit).
+
+### Map
+
+Whether the Map tab is shown, and its tile source. Save offline area opens the same controls used by the Offline maps tab, enabled under Settings > Platform. See [Offline Maps](Offline-Maps).
+
+### Platform
+
+The opt-in features for the phone, mesh, time, satellites and tools, each a switch that is off by default: MeshCore as an engine and its gated sending, phone web access, offline map tiles, the MQTT and Home Assistant bridge, GPS time, iPhone charging and Bluetooth tether keeper, Favourites, Files and notes, satellite passes, alert tones, the tool index, passive traffic monitoring and the [Steam Link Wi-Fi hint](Steam-Link). The Power tab shows the phone controls and status. See [MeshCore](MeshCore), [Web Access](Web-Access) and [Saved Items](Saved-Items).
+
 ## Notification history
 
 Open **Settings → Notifications → Open history**, or choose **History** in the drawer. Filter by source or severity to find a missed notice. Each row shows its time and severity in text. Opening history clears the unread count. History stays in memory for the current app session.
+
+## Tab help and shortcuts
+
+Select **?** next to the top tabs to see what the current tab does and which keys to use. The number shortcut follows your tab order. On **Help**, type a word or key into **Filter Help** to narrow the list. Clear the field to see all entries again.
+
+## Motion and reading preferences
+
+In **Settings → Accessibility**, **Reduce motion** opens the activity drawer and pop-up notices without sliding and moves switches directly to their new positions. **Notice duration** sets how long new informational pop-ups stay visible. Pop-ups that ask for a decision stay open until answered. The **Reading preset** uses 24-pixel Spleen text for Settings labels and stacks Settings cards in a single scrolling column.
+
+## Screensavers
+
+**Liquid blobs** is a slow moving pixel saver. Choose it under **Settings → General → Screensaver** or use **Try** to preview it. On compatible Wayland desktops with swayidle, the timeout follows desktop input even after you close AIO. The first supported run registers a per-user autostart entry for later logins. AIO falls back to its window idle timer when swayidle is unavailable. The Signals saver always uses the in-app timer because it reads the app’s current radio data.
+
+The selector also lists standalone screensavers registered by installed applications with the Screensaver desktop category. Choose **Desktop lock timeout** to add a swaylock deadline measured from the same desktop idle start. It is off by default. An earlier or equal lock takes priority over the saver. Changing the setting replaces the AIO deadlines without changing separate lock services or display power management.
+
+Enabled optional tabs appear in the tab strip straight away. Apps, Wiki, Ghost hunt, IGA, Media and Terminal build their pages when you first open them and keep the page when you switch tabs. Background services such as mesh notifications can run before you open their tabs.
+
+## Capture storage
+
+**Settings → General → Capture storage** shows the saved total, space used by kept files and available disk space. **Capture retention** is off by default. If you set an age limit, starting an Everything recording clears older ordinary capture logs and exports. Bookmarks and recovery files are kept.
+
+## Display
+
+Choose Pixel or one of Spectral's Orbiter, Cyber and Terminal looks in **Settings > Display**. The app redraws live using the chosen palette. See [Spectral Skin](Spectral-Skin).
+
+<!-- image: settings-display-skins.png - the skin selector -->

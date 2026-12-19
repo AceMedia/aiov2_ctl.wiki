@@ -1,7 +1,7 @@
 # IGA browser
 
 IGA is a small web browser that lives in its own tab of the [Ops App](Ops-App). It has an address bar, Back,
-Forward and Reload, up to six open pages, bookmarks, find in page, zoom and downloads. It is named after the
+Forward and Reload, up to four open pages, bookmarks, find in page, zoom and downloads. It is named after the
 ninja training region.
 
 It is optional and off by default. Until you install it, the app shows nothing of it: no tab, no setting, no
@@ -17,12 +17,18 @@ feature called `browser`. Either way the installer:
 
 - installs the package `python3-pyqt6.qtwebengine`;
 - writes an empty switch file, `~/.local/share/aiov2_ctl/iga/enabled` (the folder is readable only by you);
-- adds a start-menu entry, **IGA browser**, that opens the app straight on the IGA tab
-  (`python3 -m ops_gui --tab IGA`).
+- adds a start-menu entry, **IGA browser**, that opens its own window. You can also launch it from
+  Apps or use `python3 -m ops_gui --iga "https://example.org/"` from the checkout.
 
-Restart the app to see the tab. Removing the feature takes away the switch file and the start-menu entry. Your
-bookmarks and browser data stay in `~/.local/share/aiov2_ctl/iga` until you delete that folder, and the package
-stays installed, as with every feature.
+Restart the app to see the tab. Settings → IGA → **Open AIO web links in IGA** sends clicked web links
+from the wiki and report actions to the standalone browser. This is off by default. Standalone browsing
+uses its own profile, so saved logins, bookmarks and history are separate from the embedded tab.
+
+Removing the feature takes away the switch file and the start-menu entry. Your
+bookmarks and browser data stay in `~/.local/share/aiov2_ctl/iga` by default. To delete them too, close IGA
+and the Ops app, then select **Also delete IGA history, bookmarks and saved logins** on the installer review
+screen. In a terminal use `sudo aiov2_ctl --uninstall --only browser --purge-browser-profile`.
+Qt WebEngine stays installed unless you explicitly request package removal.
 
 The engine is not loaded when the app starts, nor when the tab is made: only the first time you open the IGA tab.
 If the package is missing or broken, the tab says so and gives the command that fixes it:
@@ -30,6 +36,18 @@ If the package is missing or broken, the tab says so and gives the command that 
 ```
 sudo apt install python3-pyqt6.qtwebengine
 ```
+
+## Private sessions and lighter pages
+
+IGA uses a private WebEngine profile by default. Cookies and site storage last for the session and the HTTP
+cache is disabled. Browser history remains off by default. Bookmarks and files you choose to save are kept.
+**Keep site logins and data** opts into the existing saved profile, with a 16 MiB HTTP cache budget.
+**Clear the session on exit** uses a private session even if saved logins are enabled and clears IGA's own
+history. Existing saved profiles are preserved. Restart the browser after changing either option.
+
+**Load page images** can be turned off for a slow connection. Video still requires a playback gesture. IGA
+keeps at most four open pages, and ignores unsolicited requests to open new windows. Open pages retain their
+state when switching tabs. IGA does not maintain a download of an ad-block list.
 
 ## The top row
 
@@ -56,7 +74,7 @@ the page below; the others a little lower, tucked under it:
 Every icon has a tooltip saying what it does and its key. A page without a favicon gets a small one in the app's
 style. Favicons come from the site itself, as part of loading the page; IGA never asks another service for them.
 
-The menu, the bookmarks list, naming a bookmark, downloads, find in page and messages such as the six-page limit
+The menu, the bookmarks list, naming a bookmark, downloads, find in page and messages such as the four-page limit
 open as a small panel under the row, made of the app's own buttons and boxes. Nothing pops up over the app.
 
 ## Keys
@@ -138,18 +156,19 @@ chosen, what you type goes to that engine and nowhere else.
 
 ## What is kept on the device, and where
 
-Everything is in `~/.local/share/aiov2_ctl/iga`, a folder only you can read:
+IGA's saved files are under `~/.local/share/aiov2_ctl/iga`, a folder only you can read. The standalone browser uses its own `standalone/` subfolder.
 
 | What | Where | Notes |
 | --- | --- | --- |
 | The switch | `enabled` | Written by the installer. |
 | Bookmarks | `bookmarks.json` | Readable only by you. A damaged file is treated as empty and left alone until you add a bookmark. |
 | Visited pages | `history.json` | **Off by default.** Only when **Remember visited pages** is on: up to 500 pages. **Clear history** empties it. |
-| Cookies (signed-in sessions), site storage, cache | `profile/` | Kept between runs, as in any browser, so sites keep you signed in. |
+| Cookies (signed-in sessions), site storage, cache | `profile/` | Saved between runs only when **Keep site logins and data** is on and **Clear the session on exit** is off. |
 
-**Clear data now** (in the Menu) removes cookies (which is what keeps you signed in to sites), site storage, the cache and the history at once; bookmarks are
-kept. **Clear everything when the app closes** (Settings > IGA, off by default) does the same each time the app
-closes.
+**Clear data now** in the menu requests cookie and HTTP cache clearing and clears IGA's history. Bookmarks
+and other saved site storage remain. **Clear the session on exit** uses a private profile for new sessions
+and clears IGA's history when you close the browser. Previously saved profiles can still be used by opting
+back into saved site logins.
 
 Downloads always ask where to save: a panel asks "Save example.pdf to ~/Downloads?" with **Save**, **Choose
 folder** (a list of your folders, in the app's own list) and **Cancel**. While you choose, the file is written into
@@ -172,7 +191,7 @@ The sites you visit can still do what web sites do: load things from other sites
 - A page asking for your location, camera, microphone, notifications or screen is refused, without a question,
   in this first version.
 - Pages cannot go full screen.
-- Links that open a new window open as a new IGA page instead, up to six. With six open, IGA says "Six pages is
+- Links that open a new window open as a new IGA page instead, up to four. With four open, IGA says "Four pages is
   the most IGA keeps open, to save memory. Close one first."
 - Chromium's sandbox stays on. Web security is never switched off.
 

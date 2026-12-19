@@ -1,0 +1,512 @@
+**aiov2_ctl** is designed to be used from the command line first.
+
+The CLI gives you direct, low-level visibility into what the AIO v2 board is actually doing - power draw, GPIO state, and how individual peripherals affect the system in real time.
+
+All power readings come from the battery rail, which means you’re seeing what the hardware is genuinely consuming, not what the OS thinks is happening.
+
+---
+
+## Status
+
+```bash
+aiov2_ctl --status
+```
+
+Prints a one‑shot snapshot of system state:
+
+- GPIO power state for GPS, LoRa, SDR and USB
+- Active power source (battery or AC)
+- Battery charge percentage
+- Charge / discharge direction
+- Battery rail voltage, current and power
+
+**Tip:**  
+Use this first when diagnosing power or peripheral issues.
+
+---
+
+## Live Power Monitor
+
+```bash
+aiov2_ctl --power
+```
+
+Runs a live, full‑screen power display (updates every second).
+
+Shows:
+- Whether the system is running on battery or AC
+- Battery percentage and charge direction
+- Real‑time battery voltage, current and power draw
+
+Exit with **Ctrl+C**.
+
+**Tip:**  
+Ideal for spotting transient spikes when enabling radios or USB devices.
+
+---
+
+## Reading the state over SSH when the screen is dead
+
+After a brown-out the unit can come back with a dead screen while it is still reachable over SSH. These
+commands print the app's state as plain text, redacted the same way the Debug page is (no hostname, user,
+IP or MAC), so they are safe to paste into an issue. Everything here is read only except `--app restart`
+and `--crash clear --yes`, which spell the action out.
+
+```bash
+aiov2_ctl --home [--json]
+aiov2_ctl --battery [--json]
+aiov2_ctl --crash [list | show N | latest | clear --yes] [--json]
+aiov2_ctl --report [--save FILE] [--issue-url]
+aiov2_ctl --app [status | restart | log [-n 200]]
+```
+
+- `--home` is the one to reach for first: it prints the Home tiles as text - rails, battery percent, watts and
+  direction, CPU and temperature, Wi-Fi, GPS fix and the services that are running.
+- `--battery` is the detailed battery view: percent (honest or estimated), volts, amps, watts, direction,
+  time left (or that it is charging) and the per-rail draw measured earlier.
+- `--crash` lists the saved crash reports and prints one in full with its fingerprint. `clear --yes` removes
+  the saved reports, log and sessions.
+- `--report` prints the same report the app's Debug page prepares, and can save it to a file or print a
+  pre-filled issue link.
+- `--app` says whether the GUI is running and on which display, tails its log, or restarts it the safe way
+  (a SIGTERM to the running app, then a fresh start - never a hard kill).
+
+See [Troubleshooting](Troubleshooting) for how to use these after a flat-battery freeze.
+
+---
+
+## Power tools
+
+```bash
+aiov2_ctl --power-report [--json]
+aiov2_ctl --power-profile [status|performance|balanced|battery]
+aiov2_ctl --power-auto status|on|off|apply|set battery=<profile> charging=<profile>
+aiov2_ctl --benchmark [cpu|memory|disk|all|history] [--json] [--dir FOLDER]
+```
+
+A read only report of how the device is set up, with suggestions; performance, balanced and battery profiles
+(changing one needs sudo and lasts until the next reboot); a rule that picks the profile on battery and on charge
+while the tray or app runs; and a short benchmark with a history. See [Power Tools](Power-Tools).
+
+---
+
+## Watch Mode
+
+```bash
+aiov2_ctl --watch
+```
+
+Compact, single‑line live output suitable for SSH and tmux.
+
+Displays:
+- GPIO ON/OFF state for all peripherals
+- Power source
+- Battery state and percentage
+- Current power draw
+
+**Tip:**  
+Best for long‑running observation while working in another pane.
+
+---
+
+## GPIO Control
+
+```bash
+aiov2_ctl GPS on
+aiov2_ctl SDR off
+```
+
+Manually power peripherals via GPIO.
+
+Available features:
+- `GPS`
+- `LORA`
+- `SDR`
+- `USB`
+
+Changes take effect immediately.
+
+**Tip:**  
+Always power on the required module before launching related software.
+
+---
+
+## Rail Boot State Commands
+
+Set per-feature rail state to apply at system boot:
+
+```bash
+aiov2_ctl --boot-rail <FEATURE> on
+aiov2_ctl --boot-rail <FEATURE> off
+aiov2_ctl --boot-rail <FEATURE> status
+aiov2_ctl --boot-rails-status
+```
+
+Supported features:
+
+- `GPS`
+- `LORA`
+- `SDR`
+- `USB`
+
+Examples:
+
+```bash
+aiov2_ctl --boot-rail SDR on
+aiov2_ctl --boot-rail LORA off
+aiov2_ctl --boot-rail SDR status
+aiov2_ctl --boot-rails-status
+```
+
+Notes:
+
+- `on/off` updates effective boot configuration used by the boot service.
+- Settings are applied at startup by `aiov2-rails-boot.service`.
+
+---
+
+## Measure Power Delta
+
+```bash
+aiov2_ctl --measure SDR
+```
+
+Measures the **real power impact** of enabling or disabling a single hardware feature.
+
+Unlike rail or USB estimates, this uses **battery current as the truth source**, which captures everything downstream: regulators, inefficiencies, startup spikes, and real load.
+
+---
+
+### What It Does
+
+The measurement process is deliberately simple and repeatable:
+
+1. Samples baseline battery power with the feature **OFF**
+2. Toggles the feature **ON**
+3. Waits for the system to settle
+4. Samples battery power again
+5. Reports the delta (Δ) in watts
+
+This gives you a *net cost* of that feature under real-world conditions.
+
+---
+
+### Basic Example
+
+```bash
+aiov2_ctl --measure SDR
+```
+
+Typical output:
+
+```
+Measure: SDR (GPIO7)
+Power source: Battery
+Current state: OFF
+
+Results
+----------------
+OFF: 3.21 W
+ON : 3.87 W
+Δ   +0.66 W
+```
+
+Interpretation:
+- Enabling the SDR increases total system draw by ~0.66 W
+- This includes the SDR itself **and** any supporting power overhead
+
+---
+
+### Available Sub‑Options
+
+```bash
+aiov2_ctl --measure <FEATURE> [--seconds N] [--interval S] [--settle S]
+```
+
+#### `--seconds N`
+How long to sample power in each state.
+
+- Default: `3`
+- Use higher values for noisy loads (Wi‑Fi, SDR)
+
+Example:
+```bash
+aiov2_ctl --measure SDR --seconds 6
+```
+
+#### `--interval S`
+Time between individual samples (seconds).
+
+- Default: `0.2`
+- Lower values = more samples, slightly noisier
+- Higher values = smoother averages
+
+Example:
+```bash
+aiov2_ctl --measure USB --interval 0.5
+```
+
+#### `--settle S`
+Delay after toggling the feature before sampling begins.
+
+- Default: `1`
+- Useful for radios and USB devices that spike briefly on startup
+
+Example:
+```bash
+aiov2_ctl --measure GPS --settle 2
+```
+
+---
+
+### Feature‑Specific Tips
+
+**SDR**
+- Expect higher deltas when actively receiving
+- Ensure no other SDR application is running
+- Allow time to settle before sampling
+
+**LoRa**
+- Extremely low idle draw
+- Deltas may sit near the noise floor unless transmitting
+
+**GPS**
+- Initial lock can spike power briefly
+- Longer settle times give more representative readings
+
+**USB**
+- Captures *everything* on the USB rail
+- Useful for diagnosing brownouts and instability
+
+---
+
+### Interpreting Results
+
+- **< 0.05 W**  
+  Below the noise floor. Treat as zero.
+
+- **0.05 to 0.2 W**  
+  Very low‑power peripheral or idle radio.
+
+- **0.3 to 1.0 W**  
+  Active radios, SDR, or USB devices.
+
+- **> 1.0 W**  
+  Sustained heavy load or combined peripherals.
+
+---
+
+### Best Practices
+
+- Run on **battery**, not AC  
+  Charging masks real consumption.
+
+- Close background applications  
+  Especially SDR, GPS, and radio services.
+
+- Repeat measurements  
+  Consistency matters more than single readings.
+
+- Trust direction as well as magnitude  
+  The sign (+/-) tells you whether the feature adds or removes load.
+
+---
+
+### Why This Exists
+
+This mode exists to answer practical questions:
+
+- What does this feature *actually* cost?
+- Why does enabling Bluetooth cause instability?
+- Is a brownout software or power‑budget related?
+
+If the battery current says it happened, it happened.
+
+
+---
+
+## GUI
+
+```bash
+aiov2_ctl --gui
+```
+
+Launches the system tray interface.
+
+- Right‑click: toggle peripherals, rails on boot, boot device, services, power, updates
+- Left‑click: compact status window
+- Updates once per second
+
+See [GUI](GUI).
+
+---
+
+## Autostart
+
+```bash
+aiov2_ctl --autostart
+aiov2_ctl --no-autostart
+```
+
+Enable or disable GUI autostart on login (user‑level).
+
+---
+
+## Help
+
+```bash
+aiov2_ctl --help
+```
+
+Prints the full command reference and post‑install tips.
+
+---
+
+## Notes on Power Accuracy
+
+- Battery current is the truth source
+- USB rail and reported adapter values are ignored
+- Short spikes matter more than averages
+- Noise floor is approximately **±0.05 W**
+
+---
+
+## Installing, removing and updating
+
+Full details: [Installation](Installation), [Uninstall](Uninstall), [Updates and Channels](Updates-and-Channels).
+
+```bash
+aiov2_ctl --features                       # what can be installed, what is on by default, what is here now
+aiov2_ctl --features --json                # the same as data
+aiov2_ctl --install --dry-run              # the plan, in plain words; changes nothing and needs no root
+sudo aiov2_ctl --install                   # a new machine: the usual set. One already set up: what it has, brought up to date
+sudo aiov2_ctl --install --all             # everything, including the aircraft receiver and tray at login
+sudo aiov2_ctl --install --only core,tray  # just these (and what they need)
+sudo aiov2_ctl --install --without app,console
+sudo aiov2_ctl --install --pick            # tick the features you want on screen, then see the plan
+sudo aiov2_ctl --install --yes             # do not ask; needed when there is no terminal to ask on
+aiov2_ctl --installer                      # the same as a window; run it as yourself
+sudo aiov2_ctl --repair                    # put back what is recorded as installed and has gone missing
+sudo aiov2_ctl --apply --keep core,tray,gps  # make the installed features exactly these: the rest are removed
+sudo aiov2_ctl --uninstall --only flipper  # remove one feature, and whatever cannot work without it
+sudo aiov2_ctl --uninstall                 # remove everything this tool installed
+sudo aiov2_ctl --uninstall --only gps --packages  # and its packages that nothing staying uses
+aiov2_ctl --features packages              # each feature's packages: installed and available versions
+aiov2_ctl --features packages gps --json   # one feature, as data
+sudo aiov2_ctl --features update gps       # upgrade or install just that feature's packages
+sudo aiov2_ctl --features refresh          # apt-get update: the one step that contacts the package servers
+aiov2_ctl --system-updates                 # what system updates are waiting, and which need a restart
+sudo aiov2_ctl --system-updates apply      # install them (apt-get upgrade); refuses on battery
+sudo aiov2_ctl --system-updates apply --full --on-battery  # full-upgrade, and on battery anyway
+aiov2_ctl --update                         # run it as yourself; it asks before it uses root
+aiov2_ctl --channel                        # which channel this is on, and what is waiting
+aiov2_ctl --channel beta                   # switch to beta, then update
+aiov2_ctl --channel stable                 # and back
+```
+
+## Health check
+
+```bash
+aiov2_ctl --doctor
+```
+
+Read only. See [Health Check](Health-Check).
+
+## Boot device
+
+```bash
+aiov2_ctl --boot-device status
+sudo aiov2_ctl --boot-device sd
+sudo aiov2_ctl --boot-device nvme
+sudo aiov2_ctl --boot-device toggle
+```
+
+Sets whether the CM5 bootloader tries SD/eMMC or NVMe first, by editing `BOOT_ORDER` with `rpi-eeprom-config --apply` (`sd` is `0xf61`, `nvme` is `0xf16`). It needs the `rpi-eeprom` package and takes effect at the next reboot. `status` needs no root.
+
+## Radios and companions
+
+```bash
+aiov2_ctl --wifi radios [--json]
+aiov2_ctl --wifi scan [--iface wlan0|wlan1] [--json] [--save]
+sudo aiov2_ctl --wifi-listen --iface wlan1 --channel 6 --seconds 60 --json
+sudo aiov2_ctl --wifi-listen --restore
+sudo aiov2_ctl --wifi-monitor on|off
+aiov2_ctl --wifi-monitor status
+sudo aiov2_ctl --wifi-survey [--band 2g|5g|all] [--seconds N] [--pcap] [--json]
+sudo aiov2_ctl --bt-scan [--seconds 30] [--json]
+aiov2_ctl --net status | neighbors [--json]
+sudo aiov2_ctl --net listen [--seconds 30] [--json]
+aiov2_ctl --assess posture [--mine BSSID,...] [--json]
+aiov2_ctl --assess devices [--yes] [--json]
+sudo aiov2_ctl --assess link --bssid BSSID [--channel 6] [--seconds 20] [--json]
+aiov2_ctl --companions [--json]
+aiov2_ctl --flipper info | ls [/ext] | apps | open <APP>
+aiov2_ctl --flipper put LOCAL REMOTE [--force] | get REMOTE [LOCAL] | mkdir REMOTE
+aiov2_ctl --flipper clock [set --yes]
+aiov2_ctl --marauder info | scan [all|beacon] [--seconds N] | list [aps|stations] | channel [N] | stop
+```
+
+See [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth) and [Companion Devices](Companion-Devices).
+
+For a defensive, read-only check of your own network (encryption, WPS, evil twins, exposed services), see [Network Assessment](Network-Assessment).
+
+## SDR helpers
+
+```bash
+sudo aiov2_ctl --sdr-biastee on|off
+aiov2_ctl --sdr-biastee status
+```
+
+Powers the SDR antenna input (bias tee) each time `readsb` starts, for an active antenna or inline LNA. Only switch it on with an antenna or LNA that expects DC power; it stays on until the SDR loses power.
+
+```bash
+sudo aiov2_ctl --fix-sdr
+```
+
+Frees the RTL-SDR from the kernel's DVB television driver when radio programs cannot open it. See [SDR](SDR).
+
+## Apps, services and the clock
+
+```bash
+sudo aiov2_ctl --add-apps          # Meshtastic, SDR++, PyGPSClient, tar1090
+sudo aiov2_ctl --remove-apps
+aiov2_ctl --mesh-on-boot status    # is meshtasticd started at boot?
+aiov2_ctl --mesh-on-boot           # start it at boot
+aiov2_ctl --mesh-off-boot          # the default: it starts with the LoRa rail
+sudo aiov2_ctl --sync-rtc          # write the system time to the hardware clock
+aiov2_ctl --check-update           # look for an update and offer to install it
+```
+
+Only run `--sync-rtc` once the system time is right, for example after it has been set from the network. See [Applications](Applications), [LoRa Mesh](LoRa-Mesh) and [GPS](GPS).
+
+## Common fixes
+
+```bash
+aiov2_ctl --fixes                              # check the fixes the uConsole community commonly needs
+sudo aiov2_ctl --fixes apply                   # apply the safe ones (asks first)
+sudo aiov2_ctl --fixes apply --only ant2 --yes # apply one consent-only fix by name
+```
+
+`--fixes` is read only and needs no root. It checks each common fix and shows its state, its risk and the exact command or config line that would fix it, grouped as safe, consent-only or documented. The apply path touches only the safe idempotent fixes unless a consent fix is named, backs up any file it edits to `*.pre-fix`, and refuses apt steps on battery. Nothing is applied without asking. See [Common Fixes](Common-Fixes).
+
+## Privileges
+
+- Anything run as root only ever executes the installed copy, `/usr/local/bin/aiov2_ctl`, which only root can change. A boot-rail or similar command run from a checkout in your home refuses and tells you to install first.
+- `sudo aiov2_ctl --setup-sudoers` adds `/etc/sudoers.d/aiov2_ctl` so the tray can change boot rails, the boot device and the `meshtasticd` and `readsb` services without a password. The rules are exact commands with no wildcards and are checked with `visudo` before they are written. `sudo aiov2_ctl --setup-sudoers --remove` takes them away.
+- Set `"require_signed_updates": true` in the system config to refuse an update whose newest commit is not validly signed.
+
+## Radio, sensing and platform commands
+
+Each command has its own `--help`. Use the installed version's help for arguments and prerequisites.
+
+| Commands | Purpose |
+|---|---|
+| `--decode` | Receive and classify a supported radio mode. |
+| `--record`, `--calibrate`, `--fm` | Shared SDR recording, oscillator calibration and FM listening. |
+| `--satpasses`, `--tiles`, `--gps-time` | Satellite pass prediction, map cache and GPS time. |
+| `--webaccess`, `--mqtt`, `--meshcore` | Phone status access, MQTT and MeshCore. |
+| `--csi`, `--wardrive`, `--traffic` | CSI sensing, wardrive logs and passive traffic monitoring. |
+| `--ble-adv`, `--remote-id`, `--flock` | Advertisement decoding, drone Remote ID and possible Flock sightings. |
+| `--transmit` | Guarded frame synthesis, dry run by default. A real send requires explicit `--yes` and suitable hardware. |
+
+See [Decoders](Decoders), [SDR](SDR), [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth), [Offline Maps](Offline-Maps), [Web Access](Web-Access) and [Transmit](Transmit).
