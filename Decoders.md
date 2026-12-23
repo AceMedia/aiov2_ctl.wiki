@@ -2,27 +2,67 @@
 
 The Decoders tab gathers the receive-only decoders this kit can run in one place. It is honest about which are ready now and which need a tool installed first. Nothing here transmits.
 
-Each decoder has a card: its title, one line on what it hears, any honesty note, and a chip on the right that reads **Ready** when the external tool it needs is on the PATH, or **Not installed** (naming the missing tool) when it is not. Enable Decoders in **Settings > General**. On a runnable card, press **Start** to begin and **Stop** to release the receiver. Results and status appear on the card. The shared SDR lock prevents two receivers listening on the same dongle. Leaving the tab stops its runners and releases the dongle. The tab checks tool readiness again when opened.
+Enable **Decoders** in **Settings > General**. Each card shows whether its tools are available. If you see **Set up**, use it to review the missing components. **Start** begins reception on a live card and **Stop** releases the receiver. Leaving the tab also releases it. Only one runner can use a dongle at a time.
 
 <!-- image: tab-decoders.png - the Decoders tab running -->
 
-Live runners are available for sensors, AIS, APRS, ADS-B, NAVTEX, HFDL, DAB and SAME. EPIRB and TETRA ask you to pick a saved I/Q recording. Weather satellites, ACARS, VDL Mode 2, radiosondes, pagers and P25/DMR remain readiness cards without a Start button.
+Live runners are available for sensors, AIS, APRS, ADS-B, NAVTEX, HFDL, DAB, SAME, Meteor-M, ACARS, VDL Mode 2, RS41 radiosondes and pagers. EPIRB and TETRA ask you to pick a saved I/Q recording. For ACARS and VDL Mode 2 the cards use the European channel sets. Only selected fields are shown.
 
 See [SDR](SDR) for tuning the dongle by hand, and [Applications](Applications) for the receivers that run as their own apps.
 
+## Checking tools over SSH
+
+I use `aiov2_ctl --decode --check-tools` to check the executables for every headless decoder, or
+`aiov2_ctl --decode --check-tools aprs --json` for a single kind. The JSON list includes the required
+tools and any missing ones. A vertical bar separates alternatives. Exit code 0 means all selected tools
+were found on PATH or in local AIS or HFDL installations, 3 means a tool was missing and 2 means the arguments were invalid.
+
+This check does not run the executables, import decoder backends, take a receiver lock or test hardware.
+The quick check looks up Python package names. To load the required NumPy and SciPy functions too,
+run `aiov2_ctl --decode --check-tools rds --verify-imports --json`. Omit `rds` to check all kinds.
+Missing and unusable libraries appear in the same missing list as commands and return code 3.
+Timed captures check these imports before requesting the receiver. Tool versions and reception still need a separate check.
+
 ## Installing the tools
 
-Most of these decoders need an external program that is not installed by default. Only two come through **Settings > Features**:
+### From Settings
 
-- `rtl-sdr`, which carries `rtl_fm`, with the **Software radio** feature.
-- `readsb`, for ADS-B, with the **Aircraft receiver** feature.
+Use **Set up** on the card to open the relevant entry in **Settings > Features**. This route covers sensors, APRS, ADS-B, weather satellites, DAB, saved EPIRB recordings, NAVTEX and SAME. Review the packages before applying changes. Reopen Decoders to refresh the status.
 
-Other decoder tools (`rtl_433`, `AIS-catcher`, `direwolf`, `satdump`, `acarsdec`, `dumpvdl2`, `multimon-ng`, `dumphfdl`, `welle-cli`, OP25) is installed by hand, from your distribution's packages or the project's own repository. A card names the tool it is waiting for, so you know what to add.
+### From the AIS, HFDL, ACARS, VDL Mode 2 and Radiosondes cards
+
+Choose **Set up** and review the system packages, source addresses and checksums. Approval covers the changes shown. The build runs under your desktop account. Keep Ops open until the check finishes. Setup uses a blank recording and leaves reception off.
+
+- **AIS** builds AIS-catcher with RTL-SDR support and checks it with a blank recording. The local build leaves out the web viewer, API and delivery services.
+- **HFDL** builds libacars and dumphfdl with SoapySDR support.
+- **ACARS** builds libacars and acarsdec with RTL-SDR support. A local change checks for read errors at the end of a recording. Setup tests the decoder with a second of silent audio.
+- **VDL Mode 2** builds libacars and dumpvdl2 with RTL-SDR support.
+- **Radiosondes** checks RTL-SDR and SoX. If rs41mod is missing, setup builds it from pinned source files and tests the audio pipeline with silence.
+
+For the same review in a terminal, run the corresponding command from the app directory as your desktop user.
+
+```sh
+python3 -m ops_agent.ais_setup
+python3 -m ops_agent.hfdl_setup
+python3 -m ops_agent.acars_setup
+python3 -m ops_agent.vdl2_setup
+python3 -m ops_agent.rs41_setup
+```
+
+Ops looks for the system decoder first, then the copy built under your account. **Ready** confirms tool availability. Check reception separately with your antenna and converter.
+
+### Other tools
+
+A decoder whose program is not installed is not listed. When some can be added, an **Add decoders** row at the foot of the tab says how many. Choose it to list them, each with its own **Set up** button, and choose it again to hide them. A decoder that this app cannot set up, such as TETRA or OP25, appears only once its program is installed. Install that tool from your distribution or its upstream project, then reopen the tab.
 
 ## The cards
 
 ### 433 and 868 MHz sensors
-Weather stations, tyre-pressure sensors, doorbells and energy meters on the licence-free ISM bands. Needs `rtl_433`. Band: 433 and 868 MHz.
+The card uses `rtl_433` at **433.92 MHz**. The backend also knows 868 MHz presets. The card does not switch between bands.
+
+Select your sensor with the arrows or trackball. **R** renames it and **P** pins it above the other rows. A blank name restores the original label. The table groups readings by model, ID and channel. The detail pane shows the latest 12 readings and charts up to four numeric fields from the last 120 readings.
+
+Names and pins stay in the local settings. Reading history stays in memory for the session. An unpinned sensor disappears after 30 minutes of silence. This screen draws on Stephen Paul's [Spectral Sensors screen](https://github.com/stephenbuildsstuff/spectral/blob/03bb220081a10cb979cd83a4a0694973f77b7489/native/qml/Sensors.qml), released under the MIT licence.
 
 ### AIS ships
 Ships and navigation buoys on the marine AIS channels. Needs `AIS-catcher`. Band: marine VHF, around 162 MHz.
@@ -34,7 +74,9 @@ Amateur-radio position reports, decoded through Direwolf. Needs `rtl_fm` and `di
 Aircraft positions from Mode S and ADS-B. Needs `readsb`. Band: 1090 MHz. The results are shown on the Map tab, drawn over the offline cached tiles, rather than as a card list. `readsb` ships in Debian 13 but not Debian 12.
 
 ### Weather satellites
-Meteor-M LRPT weather-satellite passes. Needs `satdump`; pass prediction also needs `python3-ephem`. NOAA APT is no longer broadcast, so Meteor-M LRPT is what works.
+Use Satellites to find a Meteor-M pass. At the start of the pass press Start here, then Stop at the end. Check the pass folder in Files and open Satellites for pictures. An empty folder does not mean a picture was decoded. Needs `satdump` and `nice`. Choose **Fetch Meteor orbits** in [Satellites](Satellites) for pass times. The tab uses SGP4 without needing `python3-ephem`. NOAA APT is no longer broadcast, so Meteor-M LRPT is what works.
+
+**Save pass list** writes a dated index of up to 200 recent Meteor-M folders with image files to **Files > Notes**. Open **Satellites** to inspect the pictures. A file count does not verify image quality.
 
 ### ACARS
 Aircraft ACARS messages on the VHF band. Needs `acarsdec`.
@@ -43,31 +85,65 @@ Aircraft ACARS messages on the VHF band. Needs `acarsdec`.
 VHF Data Link mode 2 aircraft messages. Needs `dumpvdl2`.
 
 ### Radiosondes
-Weather-balloon radiosondes between 400 and 406 MHz. Needs `rtl_fm`.
+Weather-balloon radiosondes between 400 and 406 MHz. Enter the frequency in MHz before starting. The RS41 card needs `rtl_fm`, `sox` and `rs41mod`.
+
+**Save readings** keeps up to 200 recent radiosonde readings in **Files > Notes** with UTC reception times, altitude, temperature and humidity when available. It omits coordinates, serial numbers and raw messages.
 
 ### Pagers
-POCSAG and FLEX pager messages. Needs `rtl_fm` and `multimon-ng`. Pagers can carry personal data, so message text is not kept by default.
+POCSAG and FLEX pager messages. Needs `rtl_fm` and `multimon-ng`. Choose a frequency in MHz. Only the paging standard appears in the card history. Message text and addresses stay out of the display and notifications.
 
 ### HFDL
 HF Data Link aircraft messages on the shortwave bands. Needs `dumphfdl`. Band: HF, so an upconverter is needed. Ground stations and aircraft transmit on HFDL; this only listens.
 
 ### NAVTEX
-Maritime safety broadcasts: navigational and gale warnings, forecasts and the like. Needs `rtl_fm`. Band: 490 and 518 kHz on short wave, so it needs an upconverter.
+In **SDR**, select **Ham It Up (+125 MHz)** if that is the upconverter fitted.
+In **Decoders > Marine and aviation**, choose **518 kHz** for the international
+service or **490 kHz** for the national service. Select Start. Stop before changing
+channel. The card shows the receiver frequency and the offset in use. It needs
+`rtl_fm` and an upconverter.
+
+The SITOR-B decoder combines repeated characters and groups messages by station
+and subject, with the newest group first. A star marks an unrecovered character
+and (part) marks an incomplete message. Station names are estimates for waters
+around the British Isles because station letters are reused elsewhere.
 
 ### DAB radio
-DAB and DAB+ ensembles and their service lists. Needs `welle-cli` (`apt install welle.io`). Band: VHF Band III, around 174 to 240 MHz.
+I use **Start** to list DAB and DAB+ stations on VHF Band III (around 174 to 240 MHz).
+Select a station and press Enter to play it. Esc stops playback. Scanning needs
+`welle-cli`. With a supported stream player such as `mpg123`, the card shows
+the broadcaster's DLS text and current slideshow picture when available.
+
+A broadcaster may include a logo in a slide. The [welle-cli service data](https://github.com/AlbrechtL/welle.io/blob/master/src/welle-cli/jsonconvert.cpp#L121-L139)
+and [slideshow endpoint](https://github.com/AlbrechtL/welle.io/blob/master/src/welle-cli/webradiointerface.cpp#L958-L984)
+provide no separate station logo. I leave the picture area empty when the station
+has no slide.
 
 ### EPIRB beacons
 406 MHz distress-beacon bursts, decoded to a beacon identity. Needs `rtl_fm`. Decode only: this kit never synthesises a beacon.
 
 ### SAME weather alerts
-NOAA Weather Radio alert headers on the 162 MHz channels, using `rtl_fm`. This is a United States service. The receiver decodes headers only.
+NOAA Weather Radio alert headers on the 162 MHz channels, using `rtl_fm`. This is a United States service. The receiver decodes headers only. While it is running, I also show new alerts as app-wide toasts, including the event, issuing organisation and affected states. Warnings and watches have different severity colours. SAME weather and emergency alerts are enabled by default in Settings > Notifications. I cannot test SAME on the air from the UK, so it stays marked untested on the air until someone in the United States confirms it.
+
+### Alert watch
+Turn on **Settings > Notifications > Alert watch** to have an alert reach you on any screen. It is off by default. It takes alerts from three decoders:
+
+- **SAME**, untested on the air as above.
+- **NAVTEX** navigational warnings, meteorological warnings, and search and rescue or piracy messages. Forecasts and other subjects stay on the card.
+- **EPIRB** recordings you pick. The app does not listen for beacons live.
+
+An alert shows along the top of every screen, as a pop-up and as a desktop notification, with what it is, where it came from and when it ends. Select the strip to read it, dismiss it or see the alerts heard before. NAVTEX and beacon messages carry no end time, so a NAVTEX alert stays for 12 hours after it was last heard and a beacon for one hour.
+
+The watch only listens. It never starts or tunes the receiver. With it on, a SAME or NAVTEX decoder you started keeps running when you leave the tab. It stops when you open a screen that needs the receiver, such as **SDR**, press **Y**, or close the app. Anything else that needs the receiver, such as a scheduled capture, finds it busy until then. The status bar reads **Alerts: listening** or **Alerts: not listening**, and the watch window says why. Listening means the decoder is running, not that a signal is being received.
 
 ### TETRA
 TETRA network and control metadata from a downlink carrier. The backend finds its own decoder, so the card reads **Not installed** until one is present. Band: typically 380 to 430 MHz. Voice is out of scope: this reads the network side only, receive only.
 
 ### P25 and DMR
-P25 and DMR voice calls, each shown as clear or encrypted. P25 runs through OP25; the DMR side is a clean-room classifier (`ops_agent/dmrgate.py`). Needs OP25 on the PATH. Encrypted calls are skipped and labelled, never decoded: this kit cannot break, key or descramble anything.
+The **Police / P25 and DMR** card has a view of nearby licensed P25 sites from the kit’s own position, the current call, recent calls and talkgroups. Press **Monitor** to read an existing local OP25 receiver and DMR gate state. Hold call, Release hold and Skip call control that receiver. Clear and encrypted calls are labelled separately. P25 runs through OP25; the DMR side is a clean-room classifier (`ops_agent/dmrgate.py`). Needs OP25 on the PATH. Encrypted calls are skipped and labelled, never decoded: this kit cannot break, key or descramble anything.
+
+<!-- image: decoders-police-p25.png - Police view with nearby sites, calls and talkgroups -->
+
+<!-- image: same-alert-toast.png - a SAME alert visible over another tab -->
 
 ## Decoders that are not on this tab
 

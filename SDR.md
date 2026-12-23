@@ -13,9 +13,47 @@ aiov2_ctl SDR off
 
 Or tap the SDR rail in the tray or the Ops app, or press `D` in the app.
 
+## More than one receiver
+
+You can use the receiver on the AIO board, a USB RTL-SDR such as a Nooelec NESDR, or have both connected and choose. Open **Settings > SDR > Receivers**. With two connected, they are also at the bottom of the converter menu on the SDR tab.
+
+- **Automatic** takes the board's receiver first, then a USB one.
+- A receiver you choose is never swapped for another. If it is missing, the page says so.
+- A USB receiver does not need the SDR rail. The SDR tab appears while it is plugged in.
+- Calibration and converter settings are kept for each receiver.
+
+From a terminal:
+
+```
+aiov2_ctl --receivers
+aiov2_ctl --receivers --use nesdr
+aiov2_ctl --receivers --converter on-board ham-it-up
+```
+
+### Ham It Up
+
+A Ham It Up can go on a USB dongle or straight into the SDR port on the AIO. Connect its output to the receiver and your antenna to its input, power it over USB, then set the converter for that receiver. Tune the real frequency: the app adds the 125 MHz for you. Set the converter to **None** when the Ham It Up is switched to passthrough.
+
+The Ham It Up and Ham It Up Plus are powered over USB, so Bias-T is held off while one is set. The Ham It Up Nano can be powered up the antenna lead, so choose **Ham It Up Nano** if you have that one.
+
+Only one receiver is used at a time. SatDump and dablin cannot be told which receiver to use, so unplug one, or switch the SDR rail off, before using them.
+
 ## One program at a time
 
-The dongle has a single owner. The SDR engine and the decoder runners take a shared per-device lock, including when used from the CLI. The Ops app's SDR tab, the Ops console, SDR++, `readsb` and tar1090 cannot use it at the same moment. If a program says the device is busy, close the other one.
+The dongle has a single owner. The SDR engine and the decoder runners take a shared per-device lock, including when used from the CLI. The Ops app's SDR tab, the Ops console, SDR++, `readsb` and tar1090 cannot use it at the same moment. If a program says the device is busy, close the other one, or hand the dongle over:
+
+```bash
+aiov2_ctl --sdr-owner              # who has the dongle now (read only)
+aiov2_ctl --sdr-owner sdrpp        # what giving it to SDR++ would stop and start, changing nothing
+aiov2_ctl --sdr-owner sdrpp --yes  # do it
+```
+
+The choices are `app`, `adsb` (`readsb`), `ais` (AIS-catcher) and `sdrpp`. The same four are in the Ops app under **Settings, SDR, Who has the dongle**, and behind **CHOOSE** on the SDR tab when the dongle is busy. The app names everything it would stop and asks first. The SDR rail is switched on if it is off.
+
+- Nothing is saved and nothing starts again by itself. A service that was stopped stays stopped until you start it, choose it again or restart the uConsole with it enabled.
+- The command does not stop a receiver the app itself is running. Stop it in the app, or make the choice there.
+- AIS-catcher starts as `ais-catcher.service` if you have that. Otherwise the app's own AIS decoder starts, and from a terminal the dongle is left free for it.
+- A program that will not close is reported and nothing new is started. It is never forced.
 
 ## In the Ops app
 
@@ -72,7 +110,16 @@ One station says little about an antenna across a band, because every station ha
 2. It measures each one once: the start.
 3. It then keeps measuring the same stations. The middle of the strip shows one bar per station along the band, up in green when it is better than at the start and down in orange when worse, with a small mark at its best. The big number is the average change, for example `+2.4 dB vs start`, and when the low and high ends of the band differ by more than 2 dB it says so, for example `low end +4, high end -1`: the length is moving the antenna's best part of the band.
 
-Slide the antenna and watch the bars. Changes under 1.5 dB are counted as no change, because stations drift by that much on their own. Tap the reading on the left for a new start. The test hops the receiver round the band, so listening is paused while it runs. Tap TEST again, turn ANT off, tune by hand or leave the tab to stop it: the frequency, the mode and listening are put back. Squelch and Bias-T are never touched, and nothing is saved.
+Slide the antenna and watch the bars. Changes under 1.5 dB are counted as no change, because stations drift by that much on their own. Tap the reading on the left for a new start. The test hops the receiver round the band, so listening is paused while it runs. Tap TEST again, turn ANT off, tune by hand or leave the tab to stop it: the frequency, the mode and listening are put back. Squelch and Bias-T are never touched. The ordinary band test saves nothing unless you ask it to.
+
+#### Compare two antennas
+
+1. Tune to the band you want, stop recording, turn off Bias-T and choose a fixed RF gain. Right-click **ANT** or type `test ab` in the frequency box and press Enter.
+2. Fit antenna A. Give it a new name and choose **Measure A**. The test finds up to six steady stations and saves a single pass. Listening resumes before you swap antennas.
+3. Put antenna B in the same position. Enter a different name and choose **Measure B**. The receiver measures the exact frequencies saved for A without choosing a new set.
+4. Read the signal over local noise for both antennas in dB. A positive B-A means a stronger signal relative to noise on B. The floor columns are relative receiver levels, not calibrated dBm. Unmatched frequencies are excluded from both medians. The floor difference stays blank unless both runs have matching settings and known fixed gain. The strip uses A and B for the columns and shows both full names in the summary.
+
+Use `test list` to see saved names and `test cmp Whip Dipole` to compare saved runs on the ANT strip. Type `test off` to close the comparison. For an ordinary running or completed band test, `test save Whip` saves its **best** levels and replaces any earlier run with that name. The guide uses fresh names to protect earlier results. Records are stored under `$XDG_DATA_HOME/aiov2_ctl/antenna_ab.json`, normally in `~/.local/share`.
 
 [![The SDR tab](img/app/tab-sdr.webp)](img/app/tab-sdr.webp)
 
@@ -110,6 +157,20 @@ sudo aiov2_ctl --fix-sdr
 
 The kernel's DVB-T television driver can claim the dongle before any radio program gets it. This frees it. Also check that the SDR rail is on and that no other program has the dongle.
 
+## If the sound goes off while listening
+
+The line under the frequency says which of these it is:
+
+| The line says | What happened | What the app does |
+| --- | --- | --- |
+| **SDR lost: rail or USB dropped, waiting for it to return** | The dongle left the USB bus: a sagging battery, a knocked lead, the rail switching off. | Keeps trying to reopen it, every few seconds for five minutes, and resumes the same frequency and mode with the sound still on. It never switches the rail on by itself. After five minutes it stops and asks you to retune. |
+| **SDR stalled: no samples from the dongle, restarting it** | The dongle is there but stopped sending. | Restarts the capture and resumes. |
+| **SDR read failed** or **SDR capture stopped unexpectedly** | The capture program failed. | Restarts it and resumes. |
+| **Squelched: signal below threshold** | Nothing is wrong: the signal fell under your squelch level, for example while you moved the antenna. | Nothing. Lower the squelch, or wait for the signal. |
+| **Audio output stalled** or **Audio output stopped** | The speaker, headphones or Bluetooth output stopped taking sound. | Restarts the sound output, up to five times, then stops and says so. |
+
+When the radio comes back the line says so once, for example *SDR back after 4 s (rail or USB had dropped)*. With **Settings > Debug logging** on, each of these is also counted in the field log under a fixed name (such as `sdr_device_lost`), with no frequency attached, so a drop-out can be matched against the battery readings afterwards.
+
 ## In the Ops console
 
 The console has an SDR panel with keys for tuning, bands, presets, scan, squelch, volume, Bias-T and the upconverter. See [Ops Console](Ops-Console).
@@ -122,7 +183,9 @@ The console has an SDR panel with keys for tuning, bands, presets, scan, squelch
 
 A new waterfall row means fresh input arrived. Revisiting the tab or refreshing the interface does not create extra rows from an old reading.
 
-With the spectrum focused and a CB plan or FM Broadcast selected, **Shift+Up/Down** or **Page Up/Down** steps through named channels or FM presets. The selected name appears below the frequency. The plain arrows still tune by frequency.
+With the spectrum focused and a CB plan or FM Broadcast selected, **Shift+Up/Down** or **Page Up/Down** steps through named channels or FM presets. FM presets are your saved stations first, then what the last FM scan found, each shown by its saved name or, with none, by its frequency. The selected name appears below the frequency. A name is only shown when it is true where you are: one you saved, or the station's own RDS name. The list the app first shipped with is kept as one optional set, **Built-in UK stations (London and South East England only)**, off by default; turn it on or off from the last entry of the FM station list. It is saved with your other settings. With no named channels available, these shortcuts leave the frequency alone. The plain arrows still tune by frequency.
+
+Press **H**, **?** or **F1** on the focused plot for the key guide. While it is open, clicks and tuning keys leave the frequency alone. Press **Esc** to close it. **L** locks the display range and **T** switches the fixed-time waterfall. **Tab** moves focus away from the plot so the arrows can navigate again.
 
 ## Saved stations and captures
 
@@ -131,3 +194,17 @@ SDR stations, Radio presets and the Favourites tab use the same saved-items stor
 Use **REC IQ** to record the raw I/Q stream or **REC AUDIO** to record demodulated audio as WAV with Listen on. Retuning ends an audio recording. The Files and Media tabs see the same capture catalogue. The CLI offers `aiov2_ctl --record --help`, `aiov2_ctl --calibrate --help` and `aiov2_ctl --fm --help` over the shared receiver. See [Decoders](Decoders) for operational receiver cards.
 
 ![The SDR tab with its recording controls and the signal readout](img/demo/sdr-recording.webp)
+
+## Scan all / Hunt
+
+I added **HUNT** (Scan all / Hunt) to sweep the supported bands on the shared SDR and list signal hits. The Hunt window shows progress and counts, and tapping a hit tunes to it for listening. Turn on **Threshold watch** and choose the level in dB above noise to flag strong signals as they appear. It can use the available Wi-Fi survey, Bluetooth and mesh sources alongside the sweep. **Stop sweep** ends the hunt.
+
+<!-- image: sdr-scan-all-hunt.png - Hunt progress, threshold watch and signal hits -->
+
+## Waterfall colours
+
+Under Settings > General > Display, choose **Waterfall colours** from Classic, Spectral, Grey, Amber and Ice. The ramp maps quiet to loud in the SDR waterfall and takes effect on new lines straight away.
+
+<!-- image: sdr-waterfall-ramps.png - the waterfall colour ramp selector -->
+
+Press the keyboard **Y** on any app tab to stop the shared radio and supported live receivers, including the map's receivers. External receiver monitors, recording sessions and the remotes card keep running. To start the SDR again, open its tab and press Retry.

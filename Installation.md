@@ -1,6 +1,6 @@
 # Installation
 
-`aiov2_ctl` installs itself and, if you want them, the tray, the ops app, the ops console and the radio tools. Every route below uses the same installer and the same plan, so the terminal, the picker and the installer window all do the same thing.
+`aiov2_ctl` installs itself and, if you want them, the tray, the ops app, the ops console and the radio tools. I use the controller’s feature registry and install plan for the terminal, picker and installer window.
 
 The installer:
 
@@ -9,36 +9,34 @@ The installer:
 - never switches a rail on, never starts a radio, and makes nothing start at boot except its own two housekeeping units and, only if you pick it, the tray at login;
 - runs as root only what needs root. Anything in your home folder is done as you.
 
-## Quick install
+## 1. Download and bootstrap
 
-On a uConsole running Debian or Raspberry Pi OS, as yourself (not as root):
+On a uConsole running Debian, Raspberry Pi OS or a Debian-derived distribution such as Kali, open a terminal as your normal desktop user. Python 3 and curl (or wget for the bootstrap download) are needed. Install missing prerequisites through apt first. On Kali the Meshtastic package source maps to Debian 13. If the HackerGadgets apt source is unavailable, its board and bundled application packages are skipped. GPIO uses pinctrl when available, with gpiod as a fallback. See [OS Compatibility](OS-Compatibility-&-Requirements).
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/AceMedia/aiov2_ctl/main/install.sh
 sh install.sh
 ```
 
-`install.sh` keeps a checkout of this repository in `~/aiov2_ctl-ace`, checks the program is a whole Python file, says what it is about to run as root, and then runs the installer. If `git` is missing it offers to install it first.
+I check the operating system, Python and that you are running as your own user before fetching anything. It makes a temporary working folder and removes it when it exits.
 
-Everything is in that one checkout: the controller, the tray, the ops app and the ops console. The app and the console run from it, as you, so there is nothing else to fetch.
+<!-- image: installer-01-bootstrap.png - downloading and starting install.sh -->
 
-To see the plan without changing anything (no root needed):
+If git is missing, the script offers to install it through apt, with a readiness and package preview. It looks for the recorded checkout first, then `~/aiov2_ctl-ace` (or `AIOV2_DIR`), then `~/aiov2_ctl`. It updates a clean matching checkout by fast-forward, or clones a new one. Local edits and unrelated folders are preserved. If a checkout cannot be made, it downloads the controller alone, which means the app, console and checkout-based updates cannot be set up yet.
+
+<!-- image: installer-02-checkout.png - the checkout or download stage -->
+
+Before running the controller, the script checks that it compiles as Python. It then runs the selected install under sudo, with your own account as the desktop user. A dry run skips root, package installation and checkout creation or updates.
 
 ```bash
 sh install.sh --dry-run
 ```
 
-[![The plan from install.sh --dry-run](img/install/cli-05-install-plan.webp)](img/install/cli-05-install-plan.webp)
+On a fresh system, `sh install.sh` and `aiov2-ctl-setup` select all public features except the optional IGA browser, the security tool groups (Network tools, Web and DNS tools, Password and hash tools, Wireless and capture tools), the amateur radio programs and companion USB permissions. Running either again keeps the recorded selection, including IGA if previously chosen. Use `--pick` to choose features, `--only` for a specific list or `--all` to include every public feature, including IGA.
 
-The installer prints every step and asks once:
+## 2. Choose the features
 
-[![The installer asking before it changes anything](img/install/cli-06-install-question.webp)](img/install/cli-06-install-question.webp)
-
-When it finishes it lists what happened to each feature:
-
-[![The result of an install](img/install/cli-07-install-result.webp)](img/install/cli-07-install-result.webp)
-
-## Features
+I group the features into Required (core), Recommended (the usual set, ticked by default in the picker) and Optional (off by default in the picker). Selecting a feature automatically includes its prerequisites. The hidden operator-only active Wi-Fi feature requires an explicit selection.
 
 | Key | What it is | In the usual set |
 |---|---|---|
@@ -52,12 +50,19 @@ When it finishes it lists what happened to each feature:
 | `browser` | [IGA browser](IGA-Browser): a small web browser as a tab in the ops app (an open page takes about 350 MB) | no |
 | `media` | [Media player](Media-Player): a native player for local video and audio as a tab in the ops app | yes |
 | `terminal` | A real terminal (your own login shell) as a tab in the ops app | yes |
+| `together` | [Together](Together): places, weather and world moments from to.gether.earth as a tab in the ops app | no |
 | `gps` | GPS (`gpsd`) | yes |
 | `mesh` | LoRa mesh (`meshtasticd`) | yes |
 | `sdr` | Software radio (`rtl-sdr`, and a check that recovers `readsb`) | yes |
 | `adsb` | Aircraft receiver (`readsb`) | no |
 | `listening` | Passive Wi-Fi and Bluetooth listening without a password | yes |
-| `flipper` | The rule that lets you open a Flipper Zero or ESP32 board on USB | yes |
+| `nettools` | Network tools: the programs the Network tab runs, and network discovery programs for the terminal | no |
+| `webtools` | Web and DNS tools for the terminal | no |
+| `passtools` | Password and hash tools for the terminal | no |
+| `wirelesstools` | Wireless and capture tools for the terminal | no |
+| `hamradio` | Amateur radio programs: WSJT-X, JS8Call, fldigi, Pat, CHIRP and KLog | no |
+| `localai` | A small language model that runs on the uConsole, for Squelch and Local chat. About 1.2 GB to download, and the engine is built on the device, which takes about six minutes on a CM5 and longer on a CM4. Needs 4 GB of memory | no |
+| `flipper` | The rule that lets you open a Flipper Zero or ESP32 board on USB | no |
 | `autostart` | Start the tray when you log in | no |
 
 See what is installed at any time:
@@ -68,17 +73,18 @@ aiov2_ctl --features
 
 [![aiov2_ctl --features](img/install/cli-01-features.webp)](img/install/cli-01-features.webp)
 
-## Choosing features
+### Terminal and desktop pickers
 
 In a terminal:
 
 ```bash
 sh install.sh --only core,tray          # just these, and what they need
-sudo aiov2_ctl --install --all          # everything
+sh install.sh --pick                    # choose interactively
+sudo aiov2_ctl --install --all          # all public features
 sudo aiov2_ctl --install --pick         # a picker in the terminal
 ```
 
-[![The terminal picker](img/install/cli-08-install-picker.webp)](img/install/cli-08-install-picker.webp)
+<!-- image: installer-03-terminal-picker.png - Required, Recommended and Optional features in the terminal picker -->
 
 In a window, from the start menu ("AIO v2 installer") or:
 
@@ -86,17 +92,97 @@ In a window, from the start menu ("AIO v2 installer") or:
 aiov2_ctl --installer
 ```
 
-Tick what you want. "The usual set", "Everything" and "Only what is needed" set the ticks for you.
+Tick what you want. "The usual set", "Everything" and "Only what is needed" set the ticks for you. **Add a group** ticks a named set on top of what is ticked already and never unticks anything: **Full kit**, **Desktop** (tray, Ops app, console, wiki and its pictures, terminal), **Maps & GPS** (Ops app and GPS), **Media** (Ops app and Media), **Receiver tools** (software radio and the receivers and decoders that use it) and **Security tools** (the four security tool groups). Full kit is every feature on offer except the Flipper permission and the tray at login, which stay individual choices. The plan on the next page lists anything that would be removed before you confirm.
 
-[![The installer window: choose what to install](img/install/gui-01-choose.webp)](img/install/gui-01-choose.webp)
+<!-- image: installer-04-window-picker.png - the feature tiers and selection buttons -->
 
-"See the plan" shows exactly what will happen. Nothing has changed yet at this point.
+## 3. Review and approve the plan
 
-[![The installer window: the plan](img/install/gui-09-plan-to-install.webp)](img/install/gui-09-plan-to-install.webp)
+"See the plan" shows the selected features, prerequisites, missing hardware and packages, and the work to be done. The installer previews apt transactions and checks space and package readiness before the approved changes run. Hardware can be absent during the install because its rail is off.
 
-The window shows the installer's output while it works, and the result at the end.
+<!-- image: installer-05-plan.png - the feature plan and readiness checks -->
 
-[![The installer window: finished](img/install/gui-10-installed.webp)](img/install/gui-10-installed.webp)
+<!-- image: installer-06-approval.png - reviewing the apt transaction and approving the plan -->
+
+## 4. Install the packages and system files
+
+The installer uses apt for the packages selected by the features. Here are the main package groups.
+
+| Feature | Packages |
+|---|---|
+| Tray | `python3-pyqt6` |
+| App | `git`, `python3-pyqt6`, `fonts-spleen`, `python3-numpy`, `qt6-wayland`; the bootstrap adds `fonts-terminus` and `fontconfig` |
+| Console | `git`, `python3-textual`, `python3-numpy`, `python3-scipy` |
+| Wiki pictures | `qt6-image-formats-plugins` |
+| Browser | `python3-pyqt6.qtwebengine` |
+| Media | `python3-pyqt6.qtmultimedia`, `python3-mutagen`, `python3-numpy` |
+| Terminal | `python3-pyte` |
+| Spoken voice | `espeak-ng` |
+| GPS, mesh, SDR, aircraft | `gpsd`, `meshtasticd`, `rtl-sdr`, `readsb` respectively |
+| Mesh QR export | `qrencode` (added by the bootstrap) |
+| Passive listening | `iw` |
+| Network tools | `nmap`, `iperf3`, `tcpdump`, `masscan`, `arp-scan`, `netdiscover`, `nbtscan`, `smbclient`, `snmp`, `onesixtyone`, `sslscan`, `testssl.sh` |
+| Web and DNS tools | `nikto`, `whatweb`, `dirb`, `gobuster`, `ffuf`, `wfuzz`, `sqlmap`, `dnsrecon`, `dnsenum`, `whois` |
+| Password and hash tools | `john`, `hashcat`, `hydra`, `medusa`, `ncrack`, `cewl`, `crunch` |
+| Wireless and capture tools | `aircrack-ng`, `hcxtools`, `hcxdumptool`, `reaver`, `bully`, `wifite`, `macchanger`, `bettercap`, `wireshark`, `tshark` |
+| Amateur radio programs | `wsjtx`, `js8call`, `fldigi`, `pat`, `chirp`, `klog` |
+| Offline library | `poppler-utils`, `python3-libzim`, `kiwix-tools` |
+
+The security tools come from the system's own package sources, the same way on Debian and Kali. One that a system does not have is named in the plan and skipped, and the rest still goes in. On Debian `nikto` is in the `non-free` section, so it is skipped unless that section is enabled. Only use these tools on networks and systems you own or have permission to test. Installing the wireless group does not switch on authorised Wi-Fi testing in the app, which keeps its own switch and permission check.
+
+The amateur radio programs come from the system's own sources too, and one that a system does not have is named and skipped in the same way. GridTracker is not in the Debian or Kali sources, so it is not part of the group. The feature only installs the programs. It starts nothing, changes none of their settings and does not touch the app's own transmit switch. You need a licence to transmit on the amateur bands. For your locator, use **Copy grid square** on the [GPS](GPS.md) tab. The list of what works on a uConsole comes from [hConsole](https://github.com/ko6ejv/hConsole) by ko6ejv.
+
+The bootstrap treats the bitmap fonts and qrencode as optional when unavailable in the package sources. It also installs missing bundled font families under your own data directory (normally `~/.local/share/fonts/aiov2_ctl`) and refreshes the font cache.
+
+<!-- image: installer-07-packages.png - apt and font installation output -->
+
+Core copies the controller to `/usr/local/bin/aiov2_ctl`, installs Bash completion and enables `aiov2-rails-boot.service`. The boot service applies the saved GPS, LoRa, SDR and USB rail preferences on the next boot (all off by default). The install itself leaves the live rails alone. To add the optional Flipper USB permissions rule, plug in the device and tick its box or run `sudo aiov2_ctl --install --only flipper`. An ordinary update keeps an existing installation. The SDR feature installs a readsb recovery drop-in and enables the once-a-minute `aiov2-sdr-watchdog.timer`. It acts only when the radio and receiver are in use. Newly installed GPS, mesh and aircraft package services are switched back off so they do not run before you choose to use them.
+
+I write a scoped sudoers rule in `/etc/sudoers.d/aiov2_ctl` for the user who invoked sudo, validated before installation. It allows exact commands for saved boot rail states, boot device, specified services and other supported actions, including passive listening when selected. This lets the tray and app manage those settings without repeated password prompts.
+
+```bash
+aiov2_ctl --boot-rails-status
+systemctl is-enabled aiov2-rails-boot.service
+```
+
+<!-- image: installer-08-system-files.png - boot rail service and sudoers setup -->
+
+## 5. Launchers and login
+
+The tray feature installs its icons, start-menu entry and the AIO v2 Installer entry. The app and console install their own launchers and menu entries for uConsole Ops and Ops console, pointing at the checkout and running as your desktop user. Optional tabs get their own feature switches. Wiki pictures, if selected, are fetched separately.
+
+The optional Tray at login feature writes the XDG autostart entry under `~/.config/autostart/aiov2_ctl.desktop`. You can enable or disable it later with `aiov2_ctl --autostart` or `aiov2_ctl --no-autostart`.
+
+<!-- image: installer-09-launchers.png - installed launchers and tray at login option -->
+
+## 6. Check the result
+
+The installer records where it installed from in `/usr/local/share/aiov2_ctl/install.json` and reports the outcome for every selected feature. The window shows the same output as the terminal. Check the result for missing packages or blocked steps, then open uConsole Ops from the menu.
+
+<!-- image: installer-10-result.png - the completed install and per-feature results -->
+
+```bash
+aiov2_ctl --features
+```
+
+## 7. Choose a channel and update
+
+I keep stable on the main branch and beta on the beta branch. Stable gets the tested version and beta gets changes earlier. Run these as yourself.
+
+```bash
+aiov2_ctl --channel
+aiov2_ctl --channel beta
+aiov2_ctl --channel stable
+aiov2_ctl --update
+```
+
+Choose one of the channel switches if you want to change channel. Switching also runs the update. The updater pulls the recorded checkout and reinstalls the controller and installed features, prompting for root when needed. Restart an open tray or app afterwards. Settings > Features offers the same update and channel controls.
+
+<!-- image: installer-11-channel.png - channel status and available updates -->
+
+<!-- image: installer-12-update.png - reviewing and applying an update -->
+
+See [Updates and Channels](Updates-and-Channels) for package and system updates.
 
 ## Repair
 
@@ -108,7 +194,7 @@ sudo aiov2_ctl --repair
 
 The installer window has the same thing as "Repair what is installed".
 
-[![The installer window: the repair plan](img/install/gui-12-repair-plan.webp)](img/install/gui-12-repair-plan.webp)
+<!-- image: installer-13-repair.png - repairing the recorded features -->
 
 ## Things to know
 
@@ -131,5 +217,13 @@ A failed prerequisite is recorded against its step. The installer skips dependen
 Run `aiov2_ctl --install --only media --dry-run` to check a selection without root. For machine-readable output use `aiov2_ctl --features preview add media` or `aiov2_ctl --features preview update media`. Settings → Features and the standalone installer also show a preview before asking for approval.
 
 The check reads the local package lists, checks dpkg and dependencies, checks the destination filesystems and budgets the archive and unpacked sizes with 128 MiB of working space. Connect external power if the device reports battery operation. If dpkg reports an interruption, inspect `dpkg --audit` and follow the proposed recovery command before trying again.
+
+### Big downloads
+
+Anything that would download 100 MB or more asks a second question of its own, with its size, after you have chosen it. Several big ones ask one at a time, and saying no leaves only that one out. `--yes` does not agree to a big extra for you. A script has to name it:
+
+```bash
+sudo aiov2_ctl --install --only localai --yes --allow-download localai
+```
 
 The preview lists the resolved packages and versions, including dependencies, upgrades and removals. A removal or protected-package change needs explicit approval. For unattended use, pass the displayed `--approve-plan=TOKEN` only after reviewing that transaction. A changed resolution requires a new preview. If refreshing package lists fails, the installer stops and reports the refresh error.

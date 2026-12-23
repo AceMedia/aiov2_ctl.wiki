@@ -39,6 +39,12 @@ In the ops app: Settings, Features shows "2 updates" or "1 missing" on a feature
 | stable | The tested version. |
 | beta | Changes first, before they are well tested. |
 
+Each channel selects its highest numbered release reachable from its remote
+branch. Stable uses tags such as `v1.2.3` and beta uses tags such as
+`v1.2.3-beta.2`. Until a channel has a matching release tag, it follows the
+remote branch tip. Use `aiov2_ctl --version` to see the installed controller's
+version and SHA-256 fingerprint.
+
 See which you are on, and whether anything is waiting:
 
 ```bash
@@ -59,6 +65,21 @@ In the ops app: Settings, Features, "Switch to beta".
 [![Settings, Features in the ops app](img/app/settings-08-features.webp)](img/app/settings-08-features.webp)
 
 Going back to stable returns to the tested version, which is older. What beta set up is not removed. The ops app and console change channel with the rest, since they are in the same checkout.
+
+## Release checks
+
+A release can carry a `SHA256SUMS` file on GitHub. It names the release, the commit it was published from and the SHA-256 of every file. `--update` and `--channel` compare it with what was fetched before the checkout moves and before anything runs as root.
+
+- Everything matches: the update goes on.
+- Anything differs, is missing or is extra: the update is refused and says why. The installed version carries on.
+- The release has no checksum file: the update goes on as before, with a note.
+- The checksum file could not be downloaded: the update is refused for now. Try again later.
+
+Then the new `aiov2_ctl` is started once with `--version`, as you and not as root. If it does not start, the update is refused in the same way. A version from before `--version` existed is only checked for errors that stop it being read.
+
+`aiov2_ctl --update-status` shows the last result.
+
+The checksums sit on the same GitHub account as the release, so they catch a moved tag, a damaged copy or an incomplete release. They do not protect against somebody who has taken over that account. For that, require signed updates: see [CLI Usage](CLI-Usage).
 
 ## Beta and crash reports
 

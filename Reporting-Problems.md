@@ -1,13 +1,15 @@
 # Reporting Problems
 
-The ops app never sends anything by itself. Logging and crash reports are off until you turn them on, they stay on your uConsole, and sharing a report is always a step you take yourself.
+I keep logs and crash reports on the uConsole. Logging starts on by default on beta and off on stable. A saved choice takes priority. I review reports before sharing them.
 
-## Turning it on
+## Checking the settings
 
 Settings, Debug:
 
-- "Keep a local log of what the app does"
-- "Save a local crash report if the app crashes" (switching to the beta channel turns this on)
+- **Keep a local log** also enables the field log, which can contain exact locations.
+- **Save crash reports** has its own switch. Confirming the switch to beta in the app enables it.
+
+On the Tools tab, under Checks, **Check local models** checks the offline transcription and chat requirements without loading models, downloading files or opening recordings. This check stays separate from the report.
 
 [![Settings, Debug in the ops app](img/app/settings-09-debug.webp)](img/app/settings-09-debug.webp)
 
@@ -18,9 +20,32 @@ The next time the app starts it shows a notice with two buttons:
 - **Report** opens Settings, Debug and prepares the report.
 - **Dismiss** hides the notice until there is another crash.
 
+## Test the kit
+
+**Settings > Debug > Test the kit** runs a guided test. Press Start, then choose who does the pressing:
+
+- **Do it for me** runs every step while you watch. It opens each page, switches what it needs, says what it is checking and moves on by itself.
+- **Guide me** tells you what to press, such as switching GPS on or opening a tab, and waits until you have done it. **Do it for me** on the card takes over that step, and so does waiting 90 seconds. LoRa is always switched for you, because its own switch starts the mesh.
+
+**Skip** goes to the next step and **End** stops the test.
+
+The checks:
+
+- **Quick check** looks at the battery, shows the D-pad moving round Home, and checks the speed of the processor and storage, the decoders and Wi-Fi. It switches nothing.
+- **GPS**, **Software radio** and **Internal USB** switch their rail on if it is off, look for the device, and switch it back off. I ask once before any of that.
+- **LoRa** powers the radio without starting the mesh, asks the chip whether it is there, and powers it back off. If a mesh program is already using the radio, it leaves the radio to that program.
+- **Together** opens each part of the [Together](Together) tab and checks that it answers. It looks up London and Sheffield, never your own place or position. It plays nothing and sends no signal, and puts back the place you had open. With no network, the online steps are skipped.
+- **Everything** runs the lot, with Together only when its tab is on.
+
+`aiov2_ctl --kit-test all` does the same from a terminal or over SSH, in the Ops app that is already open, and prints the results. Add `--yes` to run it without a question, or `--guide` to be guided.
+
+The test itself never transmits. It leaves the rails alone when the battery is low, and leaves the USB rail alone on a unit marked as affected by the brown-out. A step that could not run is shown as skipped, not passed.
+
+The last results go into the report below. They hold no network names, addresses or positions, and **Delete local data** removes them.
+
 ## The report
 
-"Prepare report" builds the text on screen so you can read it first. It holds versions, the status and `--doctor` output and the recent log, with your username, host name, IP and MAC addresses removed. No Wi-Fi scans or captures are included.
+**Prepare report** shows versions, controller status, doctor output, the local self-check, recent app log and up to three saved crash reports. The field log is excluded. Automatic redaction can miss details in free text. I check for credentials, locations, device names and network details before sharing. **Save to file** writes a private copy on the kit.
 
 ## Sending it
 
@@ -32,4 +57,4 @@ Each crash has a short code, for example `Crash 390557c1: KeyError in wifi_ui.re
 
 ## Deleting it
 
-Settings, Debug, "Delete local log and crash reports".
+**Settings > Debug > Delete local data** removes app and field logs, crash reports, remembered Bluetooth addresses and Everything sessions, including their bookmarks, recovery files and CSV, GPX and GeoJSON exports in the session folder. I save anything I want to keep elsewhere first. Copies of reports saved separately remain where I put them.

@@ -57,13 +57,42 @@ Music is grouped by artist, album and track. Expand a heading to browse or type 
 Audio keeps playing when you move to another tab, so you can have music on while you do something else. Closing the
 app stops playback.
 
+## Cassette visualiser
+
+I added Cassette to the audio visualiser choices. Press **Vis** until it reads **Vis: Cassette**. The tape face uses the track's metadata and reels that turn with the actual media clock, so pause and seek follow playback. The transport keys take on the cassette style and include a Stop key. The same treatment is available in fullscreen audio playback.
+
+<!-- image: media-cassette.png - the Cassette visualiser and transport keys -->
+
 ## Fullscreen and background playback
 
 Double-click the visualiser or video picture to enter fullscreen and double-click the picture again to return. **Fullscreen media**, Esc and B are also available. A compact transport strip along the bottom provides previous, play/pause, next, position and volume. Available album art appears with the audio visualiser. During playback the controls hide after inactivity. Move the trackball to show them again. Pausing keeps them visible. With video selected the same button opens the picture fullscreen. The D-pad left and right seek; **Esc** or **B** returns to the previous window while playback continues.
 
 [![Opening fullscreen, letting the controls hide and revealing them again](img/clips/media-fullscreen.webp)](img/clips/media-fullscreen.webp)
 
-When you leave the Media tab, audio has a bottom-bar mini-player and video can continue in picture-in-picture. Minimising the window suspends cosmetic animation while audio continues.
+### Now playing
+
+Look for the **Now playing** tab on the left edge of the Ops window, just above the midpoint.
+Hover over it to bring it further out. Left-click or tap to open the drawer, then click the tab again
+to close it. You can also press **Left** from the first tab in the top row, then **Enter**, **Space**
+or the controller's **A** button. Press **Escape** or **B** to close the drawer.
+
+While the drawer is closed, the little waveform above the arrow moves when either player is playing.
+It indicates playback rather than sound level. Turn on **Reduce motion** to keep the bars still.
+
+The drawer shows the track title, available artwork and elapsed and total time, or the FM station
+and frequency. When both players are available, choose **Source** to switch which one you control.
+
+Right-click the tab to control the selected player without opening the drawer. Depending on the
+source and playback state, you can play, pause, stop or choose **Next item** or **Next station**.
+The menu also lets you open or close the drawer and switch between **Media** and **Radio** when
+both are available.
+
+Audio continues across tabs. When you leave Media, video moves into picture-in-picture and returns
+to the main player when you reopen Media. Minimising the window suspends cosmetic animation while
+audio continues.
+
+In fullscreen the drawer is hidden. Right-click the picture or visualiser for **Play** or **Pause**
+and **Exit fullscreen**. Leaving fullscreen keeps playback going.
 
 ## Battery
 
@@ -78,3 +107,35 @@ Artwork lookup is off by default. To enable it, turn on **Settings â†’ General â
 ## SDR recordings
 
 The SDR recordings list uses the shared Files catalogue. Audio recordings can be played; I/Q recordings can be trimmed, deleted or passed through rtl_433 for classification. See [Saved Items](Saved-Items).
+
+### Offline transcription
+
+Select a finished audio WAV under **SDR RECORDINGS** and choose **Transcribe offline**. Search the timestamped lines by typing in the search box. Press Escape to return to Media. The **Search transcript** button reopens saved text without running speech recognition again. **Check saved text** means the text is empty, older than the WAV or cannot be verified. Both actions only read existing text. If it disappears, choose **Transcribe offline** separately to create a new transcript.
+
+If Media is enabled but QtMultimedia cannot load, choose a saved WAV in the recording picker instead. **Refresh recordings** updates the list. Search still works without the player, a speech model or whisper.cpp.
+
+Creating new text needs a local whisper.cpp `whisper-cli` executable on PATH and a model such as `ggml-tiny.en.bin` or `ggml-base.en.bin` in `~/.local/share/whisper`. Set `AIO_WHISPER_MODEL` to use another local model file. The app uses English by default. It does not download models, upload audio or transcribe raw I/Q recordings.
+
+From a checkout, run `python3 -m ops_agent.transcribe recording.wav` or search saved recordings with `python3 -m ops_agent.transcribe --search "weather" --dir /path/to/recordings`. The command prints usable matches even if it skips invalid timestamps or cannot read some saved text. It reports an incomplete search on standard error and exits with status 1. A WAV with no transcript is skipped normally. The transcript sits beside the recording as `recording.txt`. Keep or remove it separately when deleting the audio. Review existing text before using `--force` to replace it. Speech recognition can mishear words, so check important details against the recording.
+
+#### Compare tiny and base on the kit
+
+I use one finished English voice recording and a matching pair of local whisper.cpp
+models. The benchmark runs only when requested. It does not download anything,
+read or replace the recording's transcript, or print the words it recognises.
+
+```sh
+python3 -m ops_agent.transcribe --benchmark recording.wav --models ~/.local/share/whisper
+```
+
+The folder must contain `ggml-tiny.en.bin` and `ggml-base.en.bin`, or both
+multilingual files `ggml-tiny.bin` and `ggml-base.bin`. Without `--models`, the
+usual model folders are searched for an English pair first. The single-model
+`AIO_WHISPER_MODEL` override applies to normal transcription only.
+
+I convert the recording once, then run tiny and base in turn on the same temporary
+16 kHz mono audio using four threads. Each time includes loading the model and
+checking the result. It excludes audio conversion. A speed above 1x means the
+run took less time than the recording lasts. For a CM4 comparison, repeat with
+the same recording, power settings and other apps idle. A single run can vary
+with temperature and file caching.

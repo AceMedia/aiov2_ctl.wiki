@@ -12,7 +12,10 @@ It provides:
 - The uConsole Ops app: a full-screen window for rails, vitals, radios and settings, and the Ops console for the terminal
 - Passive Wi-Fi and Bluetooth listening, and read-mostly tools for a Flipper Zero or ESP32 Marauder board
 - A read-only health check for the uConsole (`--doctor`)
-- Turnkey setup for common radio and GNSS applications
+- Turnkey setup for common radio and GNSS applications, and an apt and Flathub Store for optional desktop apps
+- Pixel and Spectral skins with optional depth controls and I/O edge glow, guided section tours and cross-tab media playback
+- An interactive AI Console that can install, sign in to and run Claude Code or Codex
+- [Squelch](Squelch), a small face you can talk or type to, with dictation and tests read aloud
 
 This tool is designed to feel like a **first-class system utility**, not a script.
 
@@ -36,7 +39,7 @@ aiov2_ctl --status
 aiov2_ctl --gui
 ```
 
-Bash tab-completion is installed automatically.
+Bash tab-completion is installed automatically. Open **uConsole Ops** for the full app. The first-run tour introduces the controls. Use Settings > General > Display to customise the look, and **?** in a section header for its guide. See [OS Compatibility](OS-Compatibility-&-Requirements) for Debian-derived systems such as Kali.
 
 ### GUI Autostart (Optional)
 

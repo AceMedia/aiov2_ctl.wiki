@@ -9,7 +9,7 @@ aiov2_ctl --companions
 aiov2_ctl --companions --json
 ```
 
-Looks on the USB bus for a Flipper Zero (`0483:5740`) and ESP32-style boards (Espressif native USB, and generic CP210x/CH340 chips, which are reported as "possible"). It shows the serial port, and warns if the USB rail is off or your user cannot open the port. The same line appears in `--status` and in the tray menu. Detection opens nothing and writes nothing.
+Looks on the USB bus for a Flipper Zero (`0483:5740` plus a Flipper product name or a `flip_` serial prefix) and ESP32-style boards (Espressif native USB, and generic CP210x/CH340 chips, which are reported as "possible"). It shows the serial port, and warns if the USB rail is off or your user cannot open the port. Detected devices also appear in `--status` and in the tray menu while present. Detection opens nothing and writes nothing.
 
 The `flipper` feature of the installer adds `/etc/udev/rules.d/99-aiov2-companions.rules`. It gives the logged-in user access to the port (no world-writable devices), tells ModemManager to leave it alone, and adds stable names: `/dev/aiov2-flipper` and `/dev/aiov2-esp32`. Replug the device after installing.
 
@@ -23,13 +23,27 @@ aiov2_ctl --flipper ls [/ext]
 aiov2_ctl --flipper apps
 aiov2_ctl --flipper open <APP>
 aiov2_ctl --flipper clock [set --yes]
+aiov2_ctl --flipper screen [--live] [--seconds N] [--png FILE]
+aiov2_ctl --flipper listen subghz 433920000 [--seconds N]
 ```
 
+- `screen` shows the Flipper's display once, `--live` keeps redrawing it, `--png` saves one picture. It only watches: no button presses are sent. `screen --stream` writes each changed frame to standard output as raw bits for a viewer such as the Ops app; it is not meant to be read in a terminal.
+- `listen subghz HZ` listens on one frequency with the Flipper's own radio for `--seconds` (10 by default), prints what the Flipper decoded, then stops it with Ctrl+C. Receive only: the frequency must be inside the Flipper's bands (300-348, 387-464, 779-928 MHz), the only command sent is the Flipper's `subghz rx`, and there is no transmit command. The Flipper must be on its home screen with no app open. What it prints can include the keys of remotes it hears, so treat it as private.
 - `info` shows hardware, firmware and battery; `ls` lists files (the SD card by default); `apps` lists what can be launched; `open` starts one.
 - `clock` prints the Flipper's clock beside this computer's local time. `clock set --yes` sets the Flipper's clock to this computer's local time and reads it again. Without `--yes` it changes nothing.
 - It talks to the Flipper's own serial command line with the Python standard library, so there is nothing extra to install.
 - Add `--port /dev/ttyACMx` to pick a port.
 - Close qFlipper first: the port is opened exclusively.
+
+### Notifications
+
+To request one audiovisual alert, use `aiov2_ctl --flipper alert --yes`. To opt in to forwarding mesh messages, rail changes and warnings for one Ops app session, start it from the checkout with:
+
+```bash
+AIO_FLIPPER_ALERTS=1 python3 -m ops_gui
+```
+
+The existing notification source switches still apply. An alert is sent only while a Flipper is detected on USB, and only one alert command can be in flight. A busy or disconnected device may miss an alert. The RPC carries no message text. The firmware determines the actual sound, light and vibration. Both alert playback and live screen streaming need an on-device check.
 
 ### Files
 
@@ -49,7 +63,7 @@ In the Ops app, a Flipper tab appears while a Flipper is plugged in, and the `I`
 
 ### An optional add-on
 
-A Flipper Zero is not needed for anything else here. It is an add-on: plug one into a USB port (with the USB rail on) and you get the commands above, the Flipper tab (status, live display, the SD card's files, its apps, the header pins and a clock check) and, through its USB-UART Bridge app, a way to reach an ESP32 Marauder board.
+A Flipper Zero is not needed for anything else here. It is an add-on: plug one into a USB port (with the USB rail on) and you get the commands above, the Flipper tab (status, live display, a row of tools for sending files, a device report, a Wi-Fi board check and receive-only sub-GHz listening, the SD card's files, its apps, the header pins and a clock check) and, through its USB-UART Bridge app, a way to reach an ESP32 Marauder board.
 
 The app only shows Flipper things while one is plugged in. With none there, the Home screen has no Flipper row and there is no Flipper tab. Plug one in and a small block appears on Home, in the rack under USB, and stays up to date while it is connected:
 

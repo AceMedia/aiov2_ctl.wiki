@@ -56,7 +56,7 @@ The AIO app setup handles this by:
 - Starting `readsb` automatically when tar1090 is launched
 - Stopping it again on exit so SDR++ can be used afterwards
 
-If SDR++ reports the device as *busy* or *unavailable*, ensure tar1090 / readsb is not running.
+If SDR++ reports the device as *busy* or *unavailable*, ensure tar1090 / readsb is not running. `aiov2_ctl --sdr-owner` shows what has it and can [hand it over](SDR#one-program-at-a-time).
 
 ---
 
@@ -101,8 +101,23 @@ ssh <uconsole> aiov2_ctl --home
 
 `--home` prints the Home tiles as text (rails, battery, CPU and temperature, Wi-Fi, GPS, services).
 `aiov2_ctl --battery` gives the full battery picture, and `aiov2_ctl --crash latest` shows the last saved
-crash if the app fell over. All of it is redacted, so it is safe to paste into a report with
-`aiov2_ctl --report`. See [CLI Usage](CLI-Usage) for the full list.
+crash if the app fell over. See [CLI Usage](CLI-Usage) for the full list.
+
+### Checking a test session
+
+I use `aiov2_ctl --version` to check the current controller and `aiov2_ctl --crash list` to list saved
+crashes without printing their contents. Settings > Debug controls logging and crash capture separately.
+When logging starts, the app records the controller version and fingerprint and the app revision if available.
+A short session ID links that line to crashes from the same app process, even if the kit has since been updated.
+
+Logs live in `${XDG_STATE_HOME:-$HOME/.local/state}/ops_gui`. The app log is `ops_gui.log`, crash files are in
+`crashes/` and daily `field-YYYYMMDD.jsonl` files may contain exact positions. Keep field logs private.
+The report preview and `aiov2_ctl --report` exclude field logs. I still review the preview for locations,
+network names and credentials before sharing. To keep a local copy in a new private directory, run as the desktop user:
+
+```bash
+(umask 077; d=$(mktemp -d) && aiov2_ctl --report > "$d/report.txt" && printf '%s\n' "$d/report.txt")
+```
 
 ### Avoiding a flat-battery freeze
 
@@ -213,6 +228,45 @@ aiov2_ctl --usb-rail-mark     # mark this unit affected, if you know its hardwar
 ```
 
 It is a guard, not a fix: it protects the board, but reducing Rset (above) is still what makes Bluetooth reliable.
+
+## Running MeshCore or Reticulum on the LoRa radio
+
+The board has one LoRa radio and only one program can drive it. By default the tool treats that program as Meshtastic and starts `meshtasticd` whenever the LORA rail is switched on, which fights anything else you run on the radio.
+
+Tell the tool who the radio belongs to:
+
+```bash
+aiov2_ctl --lora-owner                 # who it belongs to, what is installed, what is running (read only)
+aiov2_ctl --lora-owner meshcore        # hand the radio to MeshCore
+aiov2_ctl --lora-owner reticulum       # hand the radio to Reticulum
+aiov2_ctl --lora-owner none            # the tool manages nothing on the radio
+aiov2_ctl --lora-owner meshtastic      # back to the default
+```
+
+Handing the radio away from Meshtastic stops `meshtasticd` there and then, and from then on switching the LORA rail on leaves it stopped. The tool does not start MeshCore or Reticulum for you: start yours once the rail is on. Giving the radio back to Meshtastic starts nothing either; `meshtasticd` starts the next time the LORA rail is switched on.
+
+If `meshtasticd` is also set to start at boot, turn that off with `aiov2_ctl --mesh-on-boot off`, or it will take the radio at the next boot.
+
+What the status looks for: Meshtastic by its service, MeshCore by the uConsole MeshCore console (`meshcore-console`), and Reticulum by `rnsd`. The Ops app's own built in MeshCore engine runs inside the app and does not show here. `aiov2_ctl --doctor` warns when a mesh program is running that the radio is not set to belong to, or when two are running at once.
+
+## A rail says it is on but the device is not there
+
+Switching a rail on drives a pin. It does not prove the thing behind the pin has power: a board that is faulty or not seated properly can show the pin on while the SDR, GPS or card never appears. So after `aiov2_ctl SDR on` (or any rail) the tool waits a few seconds and looks for the device itself, and warns if it has not turned up.
+
+You can run the same check at any time:
+
+```bash
+aiov2_ctl --rail-check    # for each rail that is on, whether its device has turned up (read only)
+```
+
+It prints PASS, FAIL or INFO for each rail that is on, and exits 1 if a rail is on with nothing behind it. It only reads: it never switches a rail, restarts a service or transmits. What it looks for:
+
+- **SDR**: an RTL-SDR on USB.
+- **USB**: the internal Wi-Fi and Bluetooth card on USB. Not finding it is only a note, because the internal port may have nothing fitted.
+- **GPS**: data arriving from the receiver. It asks gpsd if gpsd is running, and otherwise listens on the serial port without changing its settings. A GPS sends within a second or two of power, with or without a fix.
+- **LORA**: the SPI port. The radio itself is only confirmed when a mesh program starts on it, because checking it directly would mean talking to the radio.
+
+The output is safe to paste into a forum post or an issue. `aiov2_ctl --doctor` includes the same findings.
 
 ---
 
@@ -352,6 +406,14 @@ The boot service sets every rail to off until you choose otherwise with `sudo ai
 ### A radio page has nothing on it
 
 Each radio has its own page with the usual causes: [GPS](GPS), [LoRa Mesh](LoRa-Mesh), [SDR](SDR), [Wi-Fi and Bluetooth](Wi-Fi-and-Bluetooth). If radio programs cannot open the SDR dongle, try `sudo aiov2_ctl --fix-sdr`.
+
+### An NVMe drive on a CM5 is unreliable
+
+Try PCIe Gen 2 in place of Gen 3. The [uconsole-cloud](https://github.com/mikevitelli/uconsole-cloud) project uses `dtparam=pciex1_gen=2` in `/boot/firmware/config.txt` for an SN770M drive, because Gen 3 was unstable on its uConsole. I have not tested this myself. Back up `config.txt` first, and restart after the change.
+
+### The keyboard or trackball drops out when a USB device is plugged in
+
+On a CM5 this can be the main board's USB power dipping as the device starts. QuantumKraken on the ClockworkPi forum stopped it on their own board by replacing capacitor C513 with a 220uF one, tested with a few devices. SilentByte reported the dropouts first. That is a soldering repair on the main board, and I have not tried it. Read [the thread](https://forum.clockworkpi.com/t/19119) before doing anything. Plugging the device into a powered hub is worth trying first.
 
 ### Something else
 
